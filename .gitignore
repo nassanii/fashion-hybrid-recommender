@@ -1,0 +1,68 @@
+# ==============================================================================
+# Git Ignore Configuration
+# Recommendation System Project
+# ==============================================================================
+
+# --- Documentation (Excluded from Remote Repository as requested) ---
+DOCS/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# --- Python Virtual Environments ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Byte-compiled / Optimized / DLL files ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# --- Jupyter Notebook Checkpoints ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- Large Raw Datasets & Storage (Files > 100MB cannot be pushed to GitHub) ---
+ai/data/raw/*.json
+ai/data/raw/*.csv
+ai/data/processed/*.parquet
+ai/data/processed/*.csv
+ai/data/embeddings/*.faiss
+ai/data/embeddings/*.npy
+
+# --- Model Checkpoints & Serialized Artifacts ---
+ai/models/*.pkl
+ai/models/*.joblib
+ai/models/*.pt
+ai/models/*.bin
+ai/models/*.parquet
+
+# --- Operating System Artifacts (macOS / Windows / Linux) ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- Environment Variables & Local Secrets ---
+.env
+.env.local
+
+# --- IDE & Editor Settings ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sublime-project
+*.sublime-workspace
