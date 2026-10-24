@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class RecommendedItem(BaseModel):
+class RecommendedItemSchema(BaseModel):
     item_id: str
     title: str
     brand: str
@@ -13,13 +13,13 @@ class RecommendedItem(BaseModel):
     pop_score: float
 
 
-class RecommendationMetadata(BaseModel):
+class RecommendationMetadataSchema(BaseModel):
     scenario: str
     weights: dict[str, float]
     candidates_evaluated: int
     latency_ms: float
 
 
-class RecommendationResponse(BaseModel):
-    results: list[RecommendedItem]
-    metadata: RecommendationMetadata
+class RecommendationResponseSchema(BaseModel):
+    results: list[RecommendedItemSchema]
+    metadata: RecommendationMetadataSchema
