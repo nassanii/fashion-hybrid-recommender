@@ -1,0 +1,129 @@
+import os
+import time
+from typing import Dict, Optional
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from backend.app.core.config import settings
+
+
+def min_max_norm(score: float, min_val: float, max_val: float) -> float:
+    """تطبيع القيم للمجال [0.0, 1.0] لدمج رياضي عادل"""
+    if max_val == min_val:
+        return 0.5
+    return float(np.clip((score - min_val) / (max_val - min_val), 0.0, 1.0))
+
+
+class RetrievalService:
+    """
+    Candidate Retrieval Service
+    ----------------------------------------------------
+    يحمّل نماذج الاسترجاع الثلاثة في الذاكرة (Popularity, Content-Based, CF)،
+    وكل نموذج يرجع مرشحين بدرجات مطبّعة بين 0 و 1. لا يعرف شيئاً عن القمع أو الأوزان.
+    """
+
+    def __init__(self):
+        self.is_ready = False
+        self.load_models()
+
+    def load_models(self):
+        """تحميل النماذج لمرة واحدة فقط عند إقلاع الخدمة"""
+        print("[RetrievalService] Loading models into memory...")
+        t0 = time.time()
+
+        # 1. تحميل نموذج الرواج العام V1 (Popularity Baseline)
+        pop_path = os.path.join(settings.MODELS_DIR, "popularity_baseline.parquet")
+        self.df_pop = pd.read_parquet(pop_path)
+        self.pop_score_dict = dict(zip(self.df_pop["item_id"], self.df_pop["bayesian_score"]))
+        self.max_pop_score = float(self.df_pop["bayesian_score"].max())
+        self.min_pop_score = float(self.df_pop["bayesian_score"].min())
+        self.top_pop_100 = self.df_pop.head(100)
+
+        # 2. تحميل نموذج المحتوى نصوصياً V2 (Content-Based TF-IDF)
+        cb_path = os.path.join(settings.MODELS_DIR, "content_based_tfidf.joblib")
+        cb_artifact = joblib.load(cb_path)
+        self.tfidf_matrix = cb_artifact["tfidf_matrix"]
+        self.cb_item_to_idx = cb_artifact["item_to_idx"]
+        self.cb_idx_to_item = cb_artifact["idx_to_item"]
+
+        # 3. تحميل نموذج التصفية التشاركية V3 (Collaborative Filtering)
+        cf_path = os.path.join(settings.MODELS_DIR, "collaborative_filtering.joblib")
+        cf_artifact = joblib.load(cf_path)
+        self.cf_item_factors = cf_artifact["item_factors"]
+        self.cf_user_to_idx = cf_artifact["user_to_idx"]
+        self.cf_idx_to_user = cf_artifact["idx_to_user"]
+        self.cf_item_to_idx = cf_artifact["item_to_idx"]
+        self.cf_idx_to_item = cf_artifact["idx_to_item"]
+        self.cf_matrix = cf_artifact["interaction_matrix"]
+
+        self.is_ready = True
+        elapsed = time.time() - t0
+        print(f"[RetrievalService] All models loaded successfully in {elapsed:.2f}s!")
+        print(f"   Users known to CF: {len(self.cf_user_to_idx):,}")
+
+    def knows_user(self, user_id: Optional[str]) -> bool:
+        """هل يعرف نموذج التصفية التشاركية هذا المستخدم؟"""
+        return bool(user_id and user_id in self.cf_user_to_idx)
+
+    def knows_item(self, item_id: Optional[str]) -> bool:
+        """هل يعرف نموذج المحتوى هذه السلعة؟"""
+        return bool(item_id and item_id in self.cb_item_to_idx)
+
+    def normalized_pop_score(self, item_id: str) -> float:
+        """درجة الرواج المطبّعة لأي سلعة (حتى لو لم تكن ضمن أكثر 100 رواجاً)"""
+        return min_max_norm(
+            self.pop_score_dict.get(item_id, self.min_pop_score),
+            self.min_pop_score,
+            self.max_pop_score,
+        )
+
+    def retrieve_cf_candidates(self, user_id: str, top_n: int = 100) -> Dict[str, float]:
+        """المرحلة 1: استرجاع مرشحي التصفية التشاركية عبر TruncatedSVD"""
+        if user_id not in self.cf_user_to_idx:
+            return {}
+
+        u_idx = self.cf_user_to_idx[user_id]
+        user_sparse = self.cf_matrix.getrow(u_idx)
+        interacted_item_indices = set(user_sparse.indices)
+
+        user_latent = user_sparse.dot(self.cf_item_factors)
+        scores = self.cf_item_factors.dot(user_latent.T).flatten()
+        for idx in interacted_item_indices:
+            scores[idx] = -np.inf
+
+        top_indices = np.argpartition(scores, -top_n)[-top_n:]
+        top_indices = top_indices[np.argsort(-scores[top_indices])]
+        s_min, s_max = scores[top_indices[-1]], scores[top_indices[0]]
+
+        return {
+            self.cf_idx_to_item[idx]: min_max_norm(scores[idx], s_min, s_max)
+            for idx in top_indices if scores[idx] > -np.inf
+        }
+
+    def retrieve_cb_candidates(self, current_item_id: str, top_n: int = 100) -> Dict[str, float]:
+        """المرحلة 1: استرجاع مرشحي المحتوى للقطعة الحالية عبر TF-IDF Cosine Similarity"""
+        if current_item_id not in self.cb_item_to_idx:
+            return {}
+
+        q_idx = self.cb_item_to_idx[current_item_id]
+        query_vec = self.tfidf_matrix[q_idx]
+        sim_scores = self.tfidf_matrix.dot(query_vec.T).toarray().flatten()
+        sim_scores[q_idx] = -1.0  # استبعاد السلعة المعروضة نفسها
+
+        top_indices = np.argpartition(sim_scores, -top_n)[-top_n:]
+        top_indices = top_indices[np.argsort(-sim_scores[top_indices])]
+
+        return {
+            self.cb_idx_to_item[idx]: float(np.clip(sim_scores[idx], 0.0, 1.0))
+            for idx in top_indices if sim_scores[idx] > 0
+        }
+
+    def retrieve_pop_candidates(self, top_n: int = 100) -> Dict[str, float]:
+        """المرحلة 1: استرجاع أكثر السلع رواجاً في المتجر"""
+        top_df = self.top_pop_100.head(top_n) if top_n <= 100 else self.df_pop.head(top_n)
+        return {
+            row["item_id"]: min_max_norm(row["bayesian_score"], self.min_pop_score, self.max_pop_score)
+            for _, row in top_df.iterrows()
+        }
