@@ -2,15 +2,21 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
+from backend.app.api.v1.product_router import product_router
 from backend.app.api.v1.recommendation_router import recommendation_router
 from backend.app.core.config import settings
+from backend.app.services.catalog_service import CatalogService
 from backend.app.services.recommender_service import RecommenderService
+from backend.app.services.retrieval_service import RetrievalService
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: runs once, before the server accepts any request
-    app.state.recommender_service = RecommenderService()
+    catalog_service = CatalogService()
+    retrieval_service = RetrievalService()
+    app.state.catalog_service = catalog_service
+    app.state.recommender_service = RecommenderService(catalog_service, retrieval_service)
     yield
     # Shutdown: nothing to clean up yet
 
@@ -22,6 +28,7 @@ app = FastAPI(
 )
 
 app.include_router(recommendation_router, prefix=settings.API_V1_STR)
+app.include_router(product_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/health")
