@@ -11,7 +11,7 @@ CATALOG_NOT_READY = "Product catalog is not loaded yet. Try again shortly."
 def list_products_endpoint(
     request: Request,
     limit: int = Query(default=20, ge=1, le=100, description="Number of products per page (1-100)"),
-    offset: int = Query(
+    offset: int = Query( 
         default=0,
         ge=0,
         description="Number of products to skip from the start (0 = first page)",

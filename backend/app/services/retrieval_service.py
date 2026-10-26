@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 from typing import Dict, Optional
@@ -7,6 +8,8 @@ import numpy as np
 import pandas as pd
 
 from backend.app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 def min_max_norm(score: float, min_val: float, max_val: float) -> float:
@@ -30,7 +33,7 @@ class RetrievalService:
 
     def load_models(self):
         """تحميل النماذج لمرة واحدة فقط عند إقلاع الخدمة"""
-        print("[RetrievalService] Loading models into memory...")
+        logger.info("Loading models into memory...")
         t0 = time.time()
 
         # 1. تحميل نموذج الرواج العام V1 (Popularity Baseline)
@@ -60,8 +63,9 @@ class RetrievalService:
 
         self.is_ready = True
         elapsed = time.time() - t0
-        print(f"[RetrievalService] All models loaded successfully in {elapsed:.2f}s!")
-        print(f"   Users known to CF: {len(self.cf_user_to_idx):,}")
+        logger.info(
+            f"All models loaded in {elapsed:.2f}s | Users known to CF: {len(self.cf_user_to_idx):,}"
+        )
 
     def knows_user(self, user_id: Optional[str]) -> bool:
         """هل يعرف نموذج التصفية التشاركية هذا المستخدم؟"""

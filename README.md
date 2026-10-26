@@ -1,112 +1,171 @@
-# Production-Style E-Commerce Recommendation Engine
+# Fashion Hybrid Recommender
 
-A high-performance, production-grade hybrid recommendation system for a modern fashion e-commerce storefront. Designed with a decoupled architecture separating offline machine learning pipelines from sub-100ms real-time serving.
+A hybrid recommendation engine for a fashion e-commerce store, built on the Amazon Fashion dataset. It combines three models (collaborative filtering, content-based TF-IDF, and Bayesian popularity) in a 5-stage funnel, and serves them through a FastAPI backend.
 
----
-
-## 🌟 Key System Capabilities
-
-- **Multi-Stage Serving Funnel**: Sequential candidate reduction from 10,000+ items to Top-$K$ recommendations:
-  1. **Candidate Retrieval**: Concurrently querying Collaborative Filtering, Content-Based (FAISS), and Popularity baselines.
-  2. **Hybrid Fusion**: Adaptive weighted scoring balancing personalization and popularity.
-  3. **Ranking**: Contextual recency decay and category affinity weighting.
-  4. **Business Filtering & Diversity**: Real-time out-of-stock exclusion, session deduplication, and category diversity constraints.
-  5. **Top-$K$ Output**: Serialized JSON payload delivered under 50ms ($P_{95}$).
-- **Cold-Start Resilience**: Dynamic weight redistribution to content-based similarity and trending items when user interaction history is sparse.
-- **Ultra-Fast Vector Search**: In-memory dense item embeddings indexed via **FAISS** for millisecond retrieval.
-- **Production Event Telemetry**: High-throughput asynchronous interaction ingestion (`view`, `click`, `add_to_cart`, `purchase`).
+> **Status: work in progress.** The offline models and the recommendation API work today. The interactions database, the React storefront, and the Docker deployment are next (see [Roadmap](#roadmap)).
 
 ---
 
-## 🛠️ Technology Stack
+## What works today
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Data Processing & ML** | Python 3.14, Pandas, NumPy, Scikit-Learn, SciPy, PyArrow |
-| **Vector Search** | FAISS (Facebook AI Similarity Search - CPU) |
-| **API Gateway & Serving** | FastAPI, Uvicorn (ASGI), Pydantic |
-| **Event Database** | SQLite (V1 Local ACID) $\to$ PostgreSQL (V2 Distributed) |
-| **Frontend Client** | Vite, React / HTML5 & Vanilla CSS |
-| **Environment & Tooling** | Python `venv`, Jupyter Notebook, Docker |
+- **3 trained models**, loaded into memory once at startup:
+  - **Collaborative Filtering** (TruncatedSVD on a sparse user-item matrix): "users like you also bought..."
+  - **Content-Based** (TF-IDF over product titles, cosine similarity): "similar to this product"
+  - **Popularity** (Bayesian weighted rating): a fallback for brand-new visitors
+- **A 5-stage hybrid funnel** that picks model weights per scenario (see below).
+- **REST API** with input validation, pagination, and interactive docs at `/docs`.
+- **Cold-start handling:** an unknown user is served popular items instead of an error.
 
----
+## How a recommendation is made
 
-## 📁 Repository Structure
-
-```text
-├── README.md                  # Project overview & quickstart documentation
-├── requirements.txt           # Production Python dependencies
-├── .gitignore                 # Excluded environments, data, and internal docs
-├── ai/
-│   ├── data/
-│   │   ├── raw/               # Raw Amazon Fashion catalog & review datasets
-│   │   ├── processed/         # Cleaned Parquet tables & interaction matrices
-│   │   └── embeddings/        # FAISS vector indexes & dense item embeddings
-│   ├── notebooks/             # Exploratory data analysis & prototyping
-│   ├── models/                # Serialized model artifacts (.pkl, .faiss)
-│   └── src/                   # Production modules (data loading, models, evaluation)
-│       └── models/            # Recommendation algorithms (CF, Content-Based, Popularity)
-├── backend/                   # FastAPI gateway & real-time recommendation service
-└── frontend/                  # Interactive fashion storefront web application
+```
+Request (user_id?, current_item_id?)
+   │
+   ▼
+1. Retrieval     up to 100 candidates from each model that applies to the scenario
+2. Fusion        weighted sum of the normalized scores  (α·CF + β·CB + γ·Pop)
+3. Re-ranking    drop the item being viewed, small boost for well-rated items
+4. Business      skip items without title/image/price, deduplicate titles,
+   rules         max 2 items per brand
+5. Top-K         return the first K, with each model's score for transparency
 ```
 
----
+The weights depend on what the request contains:
 
-## 🚀 Quick Start Guide
+| Scenario | Sent | CF (α) | Content (β) | Popularity (γ) |
+|---|---|:---:|:---:|:---:|
+| Pure cold start | nothing | 0 | 0 | 1.00 |
+| Known user, home feed | `user_id` | 0.85 | 0 | 0.15 |
+| Anonymous visitor on a product page | `current_item_id` | 0 | 0.75 | 0.25 |
+| Known user on a product page | both | 0.60 | 0.30 | 0.10 |
 
-### 1. Clone & Navigate to Repository
+Every response includes the scenario, the weights, and per-item scores (`cf_score`, `cb_score`, `pop_score`), so you can see *why* each item was recommended.
+
+## Offline evaluation
+
+Collaborative filtering was evaluated on a **strict temporal split**: for each user, the first 80% of interactions (by time) are training data, and the last 20% are hidden "future" purchases the model must predict. The SVD model used for evaluation is trained on the past 80% only.
+
+| Metric (@10) | Score |
+|---|---|
+| Recall | **37.83%** |
+| NDCG | **37.91%** |
+| Precision | 7.60% |
+
+### The data leakage story
+
+The first evaluation scored only **9.4% Recall@10**, and the number was wrong for two reasons:
+
+1. **Temporal leakage:** the model had been trained on *all* interactions, including the future ones it was being tested on.
+2. **A sparse-matrix masking bug:** setting a test item to `0.0` in a SciPy `csr_matrix` does not remove it from `.indices`, so the code that hides already-seen items also hid the *target* item.
+
+After isolating the training data in time, adding a check that the train and test sets share zero interactions, and fixing the masking bug, Recall@10 rose to **37.83%**: a number that can be trusted.
+
+> The hybrid funnel's own benchmark is being re-run: the current notebook reuses models trained on the full dataset, so it has the same temporal leakage described above.
+
+## API
+
+Run the server (see [Getting started](#getting-started)), then open **http://127.0.0.1:8000/docs** to try every endpoint in the browser.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/recommendations` | Recommendations. Optional: `user_id`, `current_item_id`, `top_k` (1-50, default 10) |
+| `GET` | `/api/v1/products` | Catalog sorted by popularity. `limit` (1-100), `offset` |
+| `GET` | `/api/v1/products/{item_id}` | One product, or `404` |
+| `GET` | `/health` | Server status and whether the models are loaded |
+
 ```bash
-git clone <repository-url>
-cd "Recommendation System"
+# A known user browsing a product
+curl "http://127.0.0.1:8000/api/v1/recommendations?user_id=A2RYJBGBV98W7P&current_item_id=B00RLSCLJM&top_k=5"
+
+# Second page of the catalog, 20 per page
+curl "http://127.0.0.1:8000/api/v1/products?limit=20&offset=20"
 ```
 
-### 2. Create and Activate Virtual Environment
+## Architecture
+
+The backend separates the three responsibilities into services, wired together at startup:
+
+```
+backend/app/
+├── main.py                 App setup: lifespan (loads models once), CORS, logging, routers
+├── core/config.py          Settings: paths, funnel constants, allowed CORS origins
+├── api/v1/                 HTTP layer: validation and error codes only
+│   ├── recommendation_router.py
+│   └── product_router.py
+├── schemas/                Pydantic response models (the API contract)
+└── services/
+    ├── catalog_service.py      Products: details, display rules, pagination
+    ├── retrieval_service.py    The 3 models: load them and return scored candidates
+    └── recommender_service.py  The 5-stage funnel; receives the other two services
+```
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Data & ML | Python 3.14, pandas, NumPy, SciPy, scikit-learn, PyArrow |
+| API | FastAPI, Uvicorn, Pydantic |
+| Notebooks | Jupyter |
+
+## Getting started
+
+### 1. Install
+
 ```bash
-# Create virtual environment
+git clone https://github.com/nassanii/fashion-hybrid-recommender.git
+cd fashion-hybrid-recommender
 python3 -m venv venv
-
-# Activate on macOS / Linux
 source venv/bin/activate
+pip install -r requirements-dev.txt   # requirements.txt alone is enough to run the API
 ```
 
-### 3. Install Required Dependencies
+### 2. Build the data and models
+
+The dataset and trained models are too large for Git, so you generate them locally:
+
+1. Download the **Amazon Fashion** files (reviews and metadata) from the [Amazon Review Data (2018)](https://nijianmo.github.io/amazon/index.html) and place them in `ai/data/raw/` as `AMAZON_FASHION (1).json` and `meta_AMAZON_FASHION.json`.
+2. Run the notebooks in `ai/notebooks/` in order:
+
+| Notebook | Produces |
+|---|---|
+| `01_data_cleaning` | `ai/data/processed/interactions.parquet`, `products.parquet` |
+| `02_popularity_baseline` | `ai/models/popularity_baseline.parquet` |
+| `03_content_based_tfidf` | `ai/models/content_based_tfidf.joblib` |
+| `04_collaborative_filtering` | `ai/models/collaborative_filtering.joblib` |
+| `05_cf_temporal_evaluation` | The leakage-free benchmark above (no files) |
+
+`scikit-learn` is pinned to the exact version used to save the TF-IDF model. If you retrain with a newer version, update the pin in `requirements.txt`.
+
+### 3. Run the API
+
+From the project root:
+
 ```bash
-pip install --upgrade pip
-pip install -r requirements.txt
+uvicorn backend.app.main:app --reload
 ```
 
-### 4. Verify Environment Installation
-```bash
-python -c "import pandas, numpy, sklearn, faiss; print('All core libraries loaded successfully!')"
-```
+Startup takes about 4 seconds while the models load into memory.
 
----
+## Known limitations
 
-## 🗺️ Engineering Roadmap
+- **Data quality:** about 90% of products have a placeholder price, and a few hundred titles contain scraped HTML. A cleaning pass is planned.
+- **No online learning:** new interactions do not change recommendations until the models are retrained.
+- **Ties are not deterministic:** two items with exactly the same score can swap places between server restarts.
+- **Latency has not been benchmarked yet.** It will be measured on the deployed server.
 
-- [x] **Phase 1: Architecture & Technical Specifications**
-  - System Requirements Specification (SRS)
-  - System Architecture Document (SAD) & multi-stage funnel design
-- [ ] **Phase 2: Data Exploration & Preprocessing** *(Current Phase)*
-  - Amazon Fashion dataset ingestion & deduplication
-  - Missing value imputation and timestamp normalization
-  - Compressed Parquet generation
-- [ ] **Phase 3: Offline Machine Learning Modeling**
-  - Content-based dense feature embeddings & FAISS indexing
-  - Implicit collaborative filtering matrix factorization
-  - Popularity baseline aggregation & offline evaluation
-- [ ] **Phase 4: Serving Engine & FastAPI Gateway**
-  - Multi-stage hybrid merger & real-time ranking engine
-  - Business rules, category diversity sliding window & deduplication
-  - REST API contracts (`POST /interactions`, `GET /recommendations`)
-- [ ] **Phase 5: Interactive Storefront UI**
-  - Modern, responsive fashion e-commerce client
-  - Non-blocking telemetry tracking and live recommendation carousels
-- [ ] **Phase 6: Docker Containerization & Deployment**
-  - Multi-container Docker Compose orchestration
-  - Persistent volume mounts and production SLA benchmarks
+## Roadmap
 
----
+- [x] Data cleaning: 875k interactions, 186k products
+- [x] Models: popularity, TF-IDF content-based, SVD collaborative filtering
+- [x] Leakage-free temporal evaluation of collaborative filtering
+- [x] 5-stage hybrid funnel
+- [x] Recommendations and products API, with validation, CORS, and logging
+- [ ] Data quality fixes and a leakage-free benchmark of the hybrid funnel
+- [ ] Automated tests (pytest)
+- [ ] Interactions database (SQLite): exclude items a user already viewed or bought
+- [ ] React storefront with a "why this recommendation?" panel
+- [ ] Docker deployment with HTTPS
 
-## 📄 License
-This project is licensed under the MIT License.
+## License
+
+MIT

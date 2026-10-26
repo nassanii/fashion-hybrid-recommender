@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 from typing import List, Optional, Tuple
@@ -5,6 +6,8 @@ from typing import List, Optional, Tuple
 import pandas as pd
 
 from backend.app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class CatalogService:
@@ -21,7 +24,7 @@ class CatalogService:
 
     def load_catalog(self):
         """تحميل بيانات المنتجات لمرة واحدة فقط عند إقلاع الخدمة"""
-        print("[CatalogService] Loading product catalog...")
+        logger.info("Loading product catalog...")
         t0 = time.time()
 
         # 1. قاموس تفاصيل السلع فائق السرعة في الذاكرة (186k Items)
@@ -45,9 +48,8 @@ class CatalogService:
 
         self.is_ready = True
         elapsed = time.time() - t0
-        print(f"[CatalogService] Catalog loaded in {elapsed:.2f}s!")
-        print(
-            f"   Products: {len(self.product_meta_dict):,} | "
+        logger.info(
+            f"Catalog loaded in {elapsed:.2f}s | Products: {len(self.product_meta_dict):,} | "
             f"Displayable: {len(self.catalog_item_ids):,}"
         )
 

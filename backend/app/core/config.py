@@ -7,6 +7,15 @@ class Settings(BaseModel):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
 
+
+
+    # العناوين المسموح لها بالاتصال بالـ API من المتصفح (CORS)
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+
     # تحديد مسار جذر المشروع ديناميكياً
     BASE_DIR: str = os.path.abspath(os.path.join(os.path.dirname(__file__) , ".." , ".." , ".."))
 
