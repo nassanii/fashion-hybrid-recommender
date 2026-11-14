@@ -18,12 +18,16 @@ venv/
 .venv/
 env/
 ENV/
+python_practice/
 
 # --- Byte-compiled / Optimized / DLL files ---
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+
+# --- pytest ---
+.pytest_cache/
 
 # --- Jupyter Notebook Checkpoints ---
 .ipynb_checkpoints/
