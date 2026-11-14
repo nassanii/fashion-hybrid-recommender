@@ -17,6 +17,7 @@ SCENARIOS = {
 RUNS = 200
 
 
+# إنشاء الخدمات الثلاث، كما في lifespan داخل main.py
 # Create the three services, same as lifespan in main.py
 catalog = CatalogService()
 retrieval = RetrievalService()

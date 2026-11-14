@@ -19,12 +19,14 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # الإقلاع: يعمل مرة واحدة، قبل أن يستقبل السيرفر أي طلب
     # Startup: runs once, before the server accepts any request
     catalog_service = CatalogService()
     retrieval_service = RetrievalService()
     app.state.catalog_service = catalog_service
     app.state.recommender_service = RecommenderService(catalog_service, retrieval_service)
     yield
+    # الإغلاق: لا يوجد شيء نحتاج تنظيفه حالياً
     # Shutdown: nothing to clean up yet
 
 

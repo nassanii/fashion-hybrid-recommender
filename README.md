@@ -148,10 +148,10 @@ Startup takes about 4 seconds while the models load into memory.
 
 ## Known limitations
 
-- **Data quality:** about 90% of products have a placeholder price, and a few hundred titles contain scraped HTML. A cleaning pass is planned.
+- **Estimated prices:** about 90% of products have no price in the source data. For the storefront demo, these get a price sampled from the real price distribution (fixed seed), and every product carries `price_is_estimated` so an estimated price is never shown as a real one. Near-identical variants can therefore get quite different estimated prices.
 - **No online learning:** new interactions do not change recommendations until the models are retrained.
 - **Ties are not deterministic:** two items with exactly the same score can swap places between server restarts.
-- **Latency has not been benchmarked yet.** It will be measured on the deployed server.
+- **Latency is measured in-process only** (`python -m backend.scripts.benchmark_recommender`, 200 calls per scenario): mean 0.3 ms for cold start up to 10 ms for a known user on a product page, on a laptop. End-to-end HTTP latency will be measured on the deployed server.
 
 ## Roadmap
 
@@ -160,7 +160,8 @@ Startup takes about 4 seconds while the models load into memory.
 - [x] Leakage-free temporal evaluation of collaborative filtering
 - [x] 5-stage hybrid funnel
 - [x] Recommendations and products API, with validation, CORS, and logging
-- [ ] Data quality fixes and a leakage-free benchmark of the hybrid funnel
+- [x] Data quality fixes: scraped-code titles removed, HTML stripped, estimated prices flagged
+- [ ] Leakage-free benchmark of the hybrid funnel
 - [ ] Automated tests (pytest)
 - [ ] Interactions database (SQLite): exclude items a user already viewed or bought
 - [ ] React storefront with a "why this recommendation?" panel
