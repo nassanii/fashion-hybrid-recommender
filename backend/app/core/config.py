@@ -30,6 +30,9 @@ class Settings(BaseModel):
 
     # ثوابت تشغيل القمع الخماسي المعتمدة
     DEFAULT_TOP_K: int = 10
+    # عدد المرشحين من كل نموذج في المرحلة 1. قياس T-05: في الـ cold start يبقى 61 من 100
+    # بعد قواعد العمل، وهذا يكفي لـ top_k=50. كبّره إذا ظهر إنذار "Returned X of Y" في الـ log.
+    CANDIDATE_POOL_SIZE: int = 100
     MAX_PER_BRAND: int = 2
     MIN_PRICE: float = 1.0
 

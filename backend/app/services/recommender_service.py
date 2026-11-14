@@ -15,6 +15,11 @@ logger = logging.getLogger(__name__)
 # لأنها منتجات من بائعين مختلفين وليست ماركة واحدة
 UNKNOWN_BRANDS = {"Generic", "Generic / Unknown"}
 
+
+def normalize_title(title: str) -> str:
+    """توحيد العنوان للمقارنة: أحرف صغيرة ومسافات موحدة"""
+    return " ".join(title.strip().lower().split())
+
 class RecommenderService:
     """
     Recommender Service (The 5-Stage Hybrid Funnel)
@@ -114,6 +119,11 @@ class RecommenderService:
         brand_counts = {}
         seen_titles = set()
 
+        # نضيف عنوان المنتج الحالي، كي لا نوصي بنسخة مكررة منه برقم مختلف
+        current_meta = self.catalog.get_meta(current_item_id) if current_item_id else None
+        if current_meta and isinstance(current_meta.get("title"), str):
+            seen_titles.add(normalize_title(current_meta["title"]))
+
         for cand in ranked_candidates:
             item = cand["item_id"]
             meta = self.catalog.get_meta(item)
@@ -132,7 +142,7 @@ class RecommenderService:
                 continue
 
             # استبعاد تطابق العناوين والخيارات المكررة
-            norm_title = " ".join(title.strip().lower().split())
+            norm_title = normalize_title(title)
             if norm_title in seen_titles:
                 continue
 
