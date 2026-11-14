@@ -1,3 +1,4 @@
+import logging
 import time
 from typing import List, Optional, Tuple
 
@@ -8,6 +9,11 @@ from backend.app.core.config import settings
 from backend.app.services.catalog_service import CatalogService
 from backend.app.services.retrieval_service import RetrievalService
 
+logger = logging.getLogger(__name__)
+
+# أسماء تعني "ماركة غير معروفة" في البيانات: لا نطبّق عليها حد الماركات،
+# لأنها منتجات من بائعين مختلفين وليست ماركة واحدة
+UNKNOWN_BRANDS = {"Generic", "Generic / Unknown"}
 
 class RecommenderService:
     """
@@ -69,9 +75,10 @@ class RecommenderService:
             scenario = "Pure Cold Start (Global Popularity)"
 
         # STAGE 1: Candidate Generation (Retrieval Pool)
-        cf_pool = self.retrieval.retrieve_cf_candidates(user_id, 100) if alpha > 0 else {}
-        cb_pool = self.retrieval.retrieve_cb_candidates(current_item_id, 100) if beta > 0 else {}
-        pop_pool = self.retrieval.retrieve_pop_candidates(100) if gamma > 0 else {}
+        pool_size = settings.CANDIDATE_POOL_SIZE
+        cf_pool = self.retrieval.retrieve_cf_candidates(user_id, pool_size) if alpha > 0 else {}
+        cb_pool = self.retrieval.retrieve_cb_candidates(current_item_id, pool_size) if beta > 0 else {}
+        pop_pool = self.retrieval.retrieve_pop_candidates(pool_size) if gamma > 0 else {}
         candidate_pool = set(cf_pool.keys()) | set(cb_pool.keys()) | set(pop_pool.keys())
 
         # STAGE 2: Adaptive Linear Fusion
@@ -131,7 +138,7 @@ class RecommenderService:
 
             # نافذة تنوع الماركات
             brand = meta.get("brand", "Generic")
-            if brand_counts.get(brand, 0) >= max_per_brand and brand != "Generic":
+            if brand_counts.get(brand, 0) >= max_per_brand and brand not in UNKNOWN_BRANDS:
                 continue
 
             seen_titles.add(norm_title)
@@ -144,6 +151,12 @@ class RecommenderService:
 
         # STAGE 5: Final Top-K Slice & Delivery
         top_items = valid_items[:top_k]
+        # إنذار وليس خطأ: الطلب نجح لكن بنتائج أقل من المطلوب (القواعد رمت مرشحين كثيرين).
+        # إذا تكرر في الـ log، فهذا دليل أننا نحتاج CANDIDATE_POOL_SIZE أكبر.
+        if len(top_items) < top_k:
+            logger.warning(
+                f"Returned {len(top_items)} of {top_k} requested items | scenario: {scenario}"
+            )
         latency_ms = round((time.time() - t_start) * 1000, 2)
 
         results = [
