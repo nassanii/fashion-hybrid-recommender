@@ -22,6 +22,16 @@ def normalize_title(title: str) -> str:
     return " ".join(title.strip().lower().split())
 
 
+def rank_candidates(candidates: List[dict]) -> List[dict]:
+    """
+    Sort candidates by final_score, highest first.
+    Equal scores are ordered by item_id (A before B), so the order is the same on every server run.
+    Returns a new sorted list.
+    """
+    ranked = sorted(candidates, key=lambda c: (-c["final_score"], c["item_id"]))
+    return ranked
+
+
 class RecommenderService:
     """
     Recommender Service (The 5-Stage Hybrid Funnel)
@@ -120,7 +130,7 @@ class RecommenderService:
             cand["final_score"] = float(np.clip(boosted, 0.0, 1.0))
             ranked_candidates.append(cand)
 
-        ranked_candidates.sort(key=lambda x: x["final_score"], reverse=True)
+        ranked_candidates = rank_candidates(ranked_candidates)
 
         # STAGE 4: Strict Business Rules & Title Deduplication
         valid_items = []
