@@ -34,8 +34,8 @@ def get_recommendations_endpoint(
     top_k: int = Query(
         default=settings.DEFAULT_TOP_K,
         ge=1,
-        le=50,
-        description="Number of recommendations to return (1-50)",
+        le=settings.MAX_TOP_K,
+        description=f"Number of recommendations to return (1-{settings.MAX_TOP_K})",
     ),
 ):
     recommender_service = getattr(request.app.state, "recommender_service", None)

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from backend.app.core.config import settings
 from backend.app.schemas.product_schemas import ProductListResponseSchema, ProductSchema
 
 product_router = APIRouter()
@@ -10,8 +11,13 @@ CATALOG_NOT_READY = "Product catalog is not loaded yet. Try again shortly."
 @product_router.get("/products", response_model=ProductListResponseSchema, summary="List products")
 def list_products_endpoint(
     request: Request,
-    limit: int = Query(default=20, ge=1, le=100, description="Number of products per page (1-100)"),
-    offset: int = Query( 
+    limit: int = Query(
+        default=settings.DEFAULT_PAGE_SIZE,
+        ge=1,
+        le=settings.MAX_PAGE_SIZE,
+        description=f"Number of products per page (1-{settings.MAX_PAGE_SIZE})",
+    ),
+    offset: int = Query(
         default=0,
         ge=0,
         description="Number of products to skip from the start (0 = first page)",

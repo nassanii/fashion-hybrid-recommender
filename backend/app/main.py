@@ -2,7 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware 
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.v1.product_router import product_router
 from backend.app.api.v1.recommendation_router import recommendation_router
@@ -19,14 +19,12 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # الإقلاع: يعمل مرة واحدة، قبل أن يستقبل السيرفر أي طلب
     # Startup: runs once, before the server accepts any request
     catalog_service = CatalogService()
     retrieval_service = RetrievalService()
     app.state.catalog_service = catalog_service
     app.state.recommender_service = RecommenderService(catalog_service, retrieval_service)
     yield
-    # الإغلاق: لا يوجد شيء نحتاج تنظيفه حالياً
     # Shutdown: nothing to clean up yet
 
 
@@ -38,9 +36,9 @@ app = FastAPI(
 
 
 app.add_middleware(
-    CORSMiddleware , 
-    allow_origins=settings.CORS_ORIGINS ,
-    allow_methods=["GET" , "POST"] ,
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -51,7 +49,9 @@ app.include_router(product_router, prefix=settings.API_V1_STR)
 
 @app.get("/health")
 def health(request: Request):
+    # getattr with a default: if the service was never created, report "not ready" instead of crashing with 500
+    recommender_service = getattr(request.app.state, "recommender_service", None)
     return {
         "status": "ok",
-        "models_ready": request.app.state.recommender_service.is_ready,
+        "models_ready": recommender_service is not None and recommender_service.is_ready,
     }

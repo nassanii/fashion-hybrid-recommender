@@ -3,7 +3,6 @@ import time
 from typing import List, Optional, Tuple
 
 import numpy as np
-import pandas as pd
 
 from backend.app.core.config import settings
 from backend.app.services.catalog_service import CatalogService
@@ -11,8 +10,6 @@ from backend.app.services.retrieval_service import RetrievalService
 
 logger = logging.getLogger(__name__)
 
-# أسماء تعني "ماركة غير معروفة" في البيانات: لا نطبّق عليها حد الماركات،
-# لأنها منتجات من بائعين مختلفين وليست ماركة واحدة
 # Labels that mean "unknown brand" in the data: the brand cap does not apply to them,
 # because they are products from different sellers, not a single brand
 UNKNOWN_BRANDS = {"Generic", "Generic / Unknown"}
@@ -20,19 +17,15 @@ UNKNOWN_BRANDS = {"Generic", "Generic / Unknown"}
 
 def normalize_title(title: str) -> str:
     """
-    توحيد العنوان للمقارنة: أحرف صغيرة ومسافات موحدة
     Normalize a title for comparison: lowercase with single spaces
     """
     return " ".join(title.strip().lower().split())
+
 
 class RecommenderService:
     """
     Recommender Service (The 5-Stage Hybrid Funnel)
     ----------------------------------------------------
-    القمع الخماسي فقط: يختار الأوزان حسب السيناريو، ويطلب المرشحين من
-    RetrievalService، ويدمجهم ويرتبهم، ثم يطبق قواعد العمل باستخدام CatalogService.
-    لا يحمّل أي ملفات بنفسه: الخدمتان تُعطيان له من الخارج (Dependency Injection).
-
     The 5-stage funnel only: picks the weights per scenario, asks RetrievalService for
     candidates, fuses and ranks them, then applies the business rules using CatalogService.
     It loads no files itself: both services are given to it from outside (Dependency Injection).
@@ -45,7 +38,6 @@ class RecommenderService:
     @property
     def is_ready(self) -> bool:
         """
-        القمع جاهز فقط إذا كانت الخدمتان اللتان يعتمد عليهما جاهزتين
         The funnel is ready only if both services it depends on are ready
         """
         return self.catalog.is_ready and self.retrieval.is_ready
@@ -62,7 +54,6 @@ class RecommenderService:
         min_price: float = settings.MIN_PRICE,
     ) -> Tuple[List[dict], dict]:
         """
-        واجهة القمع الخماسي المعتمدة للإنتاج (5-Stage Production Recommender)
         Production entry point of the 5-stage funnel (5-Stage Production Recommender)
         """
         t_start = time.time()
@@ -77,31 +68,25 @@ class RecommenderService:
         has_current_item = self.retrieval.knows_item(current_item_id)
 
         # -------------------------------------------------------------
-        # الأوزان التكيفية المعتمدة (Optimal Grid Search Weights)
         # Adaptive weights per scenario (Optimal Grid Search Weights)
         # -------------------------------------------------------------
         if is_known_user and has_current_item:
-            # سياق قوي (أعلى دقة و NDCG)
             # Context heavy (highest precision and NDCG)
             alpha, beta, gamma = 0.60, 0.30, 0.10
             scenario = "Registered User + Active Item"
         elif is_known_user and not has_current_item:
-            # الصفحة الرئيسية لمستخدم مسجل
             # Home feed for a registered user
             alpha, beta, gamma = 0.85, 0.00, 0.15
             scenario = "Registered User (Home Feed)"
         elif not is_known_user and has_current_item:
-            # زائر مجهول يتصفح قطعة
             # Anonymous visitor browsing an item
             alpha, beta, gamma = 0.00, 0.75, 0.25
             scenario = "Cold Start User + Active Item"
         else:
-            # زائر جديد كلياً
             # Brand-new visitor
             alpha, beta, gamma = 0.00, 0.00, 1.00
             scenario = "Pure Cold Start (Global Popularity)"
 
-        # المرحلة 1: توليد المرشحين (مجموعة الاسترجاع)
         # STAGE 1: Candidate Generation (Retrieval Pool)
         pool_size = settings.CANDIDATE_POOL_SIZE
         cf_pool = self.retrieval.retrieve_cf_candidates(user_id, pool_size) if alpha > 0 else {}
@@ -109,7 +94,6 @@ class RecommenderService:
         pop_pool = self.retrieval.retrieve_pop_candidates(pool_size) if gamma > 0 else {}
         candidate_pool = set(cf_pool.keys()) | set(cb_pool.keys()) | set(pop_pool.keys())
 
-        # المرحلة 2: الدمج الخطي التكيفي
         # STAGE 2: Adaptive Linear Fusion
         fused_candidates = []
         for item in candidate_pool:
@@ -125,7 +109,6 @@ class RecommenderService:
                 "pop_score": s_pop,
             })
 
-        # المرحلة 3: إعادة الترتيب حسب السياق واستبعاد ما في الجلسة
         # STAGE 3: Contextual Re-Ranking & Session Deduplication
         ranked_candidates = []
         for cand in fused_candidates:
@@ -139,13 +122,11 @@ class RecommenderService:
 
         ranked_candidates.sort(key=lambda x: x["final_score"], reverse=True)
 
-        # المرحلة 4: قواعد العمل الصارمة وحذف العناوين المكررة
         # STAGE 4: Strict Business Rules & Title Deduplication
         valid_items = []
         brand_counts = {}
         seen_titles = set()
 
-        # نضيف عنوان المنتج الحالي، كي لا نوصي بنسخة مكررة منه برقم مختلف
         # Add the current item's title, so we never recommend a duplicate of it under a different id
         current_meta = self.catalog.get_meta(current_item_id) if current_item_id else None
         if current_meta and isinstance(current_meta.get("title"), str):
@@ -154,27 +135,22 @@ class RecommenderService:
         for cand in ranked_candidates:
             item = cand["item_id"]
             meta = self.catalog.get_meta(item)
-            if meta is None:
+            # Same displayability rule as the catalog (title, image, price >= min_price)
+            if meta is None or not self.catalog.is_displayable(meta, min_price):
                 continue
 
-            title = meta.get("title", "")
-            image_url = meta.get("image_url", "")
-            price = meta.get("price", None)
+            title = meta["title"]
+            image_url = meta["image_url"]
+            price = meta["price"]
 
-            if not title or pd.isna(title) or not image_url or pd.isna(image_url):
-                continue
-            if price is None or pd.isna(price) or float(price) < min_price:
-                continue
             if item in out_of_stock or item in purchased:
                 continue
 
-            # استبعاد تطابق العناوين والخيارات المكررة
             # Skip matching titles and duplicate variants
             norm_title = normalize_title(title)
             if norm_title in seen_titles:
                 continue
 
-            # نافذة تنوع الماركات
             # Brand diversity window
             brand = meta.get("brand", "Generic")
             if brand_counts.get(brand, 0) >= max_per_brand and brand not in UNKNOWN_BRANDS:
@@ -189,12 +165,10 @@ class RecommenderService:
             cand["image_url"] = image_url
             valid_items.append(cand)
 
-        # المرحلة 5: قص أول K نتيجة وتسليمها
         # STAGE 5: Final Top-K Slice & Delivery
         top_items = valid_items[:top_k]
-        # إنذار وليس خطأ: الطلب نجح لكن بنتائج أقل من المطلوب (القواعد رمت مرشحين كثيرين).
-        # إذا تكرر في الـ log، فهذا دليل أننا نحتاج CANDIDATE_POOL_SIZE أكبر.
-        # A warning, not an error: the request succeeded but with fewer results than requested (the rules dropped many candidates).
+        # A warning, not an error: the request succeeded but with fewer results than requested
+        # (the rules dropped many candidates).
         # If it keeps appearing in the log, that is evidence we need a larger CANDIDATE_POOL_SIZE.
         if len(top_items) < top_k:
             logger.warning(

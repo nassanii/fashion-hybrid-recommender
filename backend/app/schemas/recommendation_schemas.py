@@ -1,15 +1,11 @@
 from pydantic import BaseModel
 
+from backend.app.schemas.product_schemas import ProductSchema
 
-class RecommendedItemSchema(BaseModel):
-    item_id: str
-    title: str
-    brand: str
-    price: float
-    # True: سعر مولّد (90% من البيانات بلا سعر حقيقي)
-    # True: generated price (90% of the source data has no real price)
-    price_is_estimated: bool
-    image_url: str
+
+# Inherits every product field (item_id, title, brand, price, price_is_estimated, image_url)
+# and adds only the recommendation scores
+class RecommendedItemSchema(ProductSchema):
     hybrid_score: float
     cf_score: float
     cb_score: float
