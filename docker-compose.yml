@@ -1,0 +1,20 @@
+# Local development services. Start: docker compose up -d   Stop: docker compose down
+services:
+  db:
+    image: postgres:16
+    container_name: fashion_recommender_db
+    environment:
+      # Local development credentials only: production will use its own secrets (T-24)
+      POSTGRES_USER: recommender
+      POSTGRES_PASSWORD: recommender_dev
+      POSTGRES_DB: fashion_recommender
+    ports:
+      # host:container, so DBeaver and the API reach it at localhost:5432
+      - "5432:5432"
+    volumes:
+      # Named volume: the data survives "docker compose down" and container restarts
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
