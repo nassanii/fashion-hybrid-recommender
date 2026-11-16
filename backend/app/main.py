@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.v1.product_router import product_router
 from backend.app.api.v1.recommendation_router import recommendation_router
 from backend.app.core.config import settings
+from backend.app.db.database import init_db
 from backend.app.services.catalog_service import CatalogService
 from backend.app.services.recommender_service import RecommenderService
 from backend.app.services.retrieval_service import RetrievalService
@@ -20,6 +21,8 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: runs once, before the server accepts any request
+    # Create the database schemas and tables if they are missing (PostgreSQL must be running)
+    init_db()
     catalog_service = CatalogService()
     retrieval_service = RetrievalService()
     app.state.catalog_service = catalog_service

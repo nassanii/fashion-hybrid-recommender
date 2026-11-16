@@ -9,6 +9,10 @@ fastapi>=0.142.0
 uvicorn[standard]>=0.54.0
 pydantic>=2.13.0
 
+# Database (PostgreSQL)
+sqlalchemy>=2.1.0           # ORM: Python classes <-> tables
+psycopg[binary]>=3.3.0      # PostgreSQL driver used by SQLAlchemy
+
 # Core Data Manipulation & Storage
 pandas>=3.0.0
 numpy>=2.0.0

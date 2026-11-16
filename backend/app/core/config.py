@@ -20,8 +20,12 @@ class Settings(BaseModel):
     MODELS_DIR: str = os.path.join(BASE_DIR, "ai", "models")
     PROCESSED_DIR: str = os.path.join(BASE_DIR, "ai", "data", "processed")
 
-    # Path to the real-time interactions database (SQLite)
-    DATABASE_PATH: str = os.path.join(BASE_DIR, "backend", "interactions.db")
+    # PostgreSQL connection (the docker-compose "db" service). Read from the environment so
+    # production can use its own server and password without changing the code.
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL",
+        "postgresql+psycopg://recommender:recommender_dev@localhost:5432/fashion_recommender",
+    )
 
     # Operating constants of the 5-stage funnel
     DEFAULT_TOP_K: int = 10
