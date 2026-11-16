@@ -37,7 +37,10 @@ def clean_products(df: pd.DataFrame) -> list[dict]:
     - price rounded to 2 decimals (the parquet stores float32, e.g. 259.980011)
     Returns a list of dicts, one per product: {"item_id": ..., "title": ..., ...}
     """
-    # TODO (T-09): write the cleaning logic here
+    df["image_url"] = df["image_url"].replace("", None)
+    df["price"] = df["price"].astype("float64").round(2)
+    df = df.astype(object).where(df.notna(), None)
+    return df.to_dict("records")
     ...
 
 
