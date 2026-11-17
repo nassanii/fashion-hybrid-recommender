@@ -1,0 +1,29 @@
+.home {
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.home-section + .home-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--chambray-deep);
+}
+
+.home-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Paging scrolls the section to the top of the window: leave room above the heading */
+.home-section {
+  scroll-margin-top: var(--space-4);
+}
+
+.home-section__count {
+  color: var(--wash);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

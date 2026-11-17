@@ -1,0 +1,43 @@
+// Shapes of the API responses. Each one mirrors a Pydantic schema in backend/app/schemas.
+
+/** ProductSchema */
+export interface Product {
+  item_id: string;
+  title: string;
+  brand: string;
+  price: number;
+  /** True when the source data had no real price and one was generated */
+  price_is_estimated: boolean;
+  /** Empty string when the product has no photo */
+  image_url: string;
+}
+
+/** ProductListResponseSchema */
+export interface ProductPage {
+  items: Product[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** RecommendedItemSchema: a product plus the scores that picked it (each 0 to 1) */
+export interface RecommendedProduct extends Product {
+  hybrid_score: number;
+  cf_score: number;
+  cb_score: number;
+  pop_score: number;
+}
+
+/** RecommendationMetadataSchema: how the last set of picks was made */
+export interface RecommendationMetadata {
+  scenario: string;
+  weights: Record<string, number>;
+  candidates_evaluated: number;
+  latency_ms: number;
+}
+
+/** RecommendationResponseSchema */
+export interface RecommendationResponse {
+  results: RecommendedProduct[];
+  metadata: RecommendationMetadata;
+}

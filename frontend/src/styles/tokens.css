@@ -1,0 +1,42 @@
+/*
+ * Selvedge design tokens. Every color, size and font in the app comes from here.
+ * The palette is taken from denim: indigo dye, chambray, the red selvedge edge, gold topstitching thread.
+ */
+:root {
+  /* Color */
+  --indigo: #1e2b45; /* text, actions, the "taste" signal */
+  --chambray: #dce3ec; /* quiet surfaces, photo frames */
+  --chambray-deep: #c5d0dd; /* borders on chambray */
+  --paper: #ffffff; /* page background; product photos are shot on white */
+  --wash: #5f7390; /* secondary text */
+  --selvedge: #a8242d; /* buying, and the "similar" signal */
+  --thread: #c8902a; /* stitching around model reasoning, the "popular" signal, focus */
+
+  /* Type: one family, Archivo, varied by width */
+  --font: "Archivo", system-ui, sans-serif;
+  --width-expanded: 118;
+  --width-normal: 100;
+  --width-condensed: 78;
+
+  /* Type scale, ratio 1.25 from a 16px body */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
+
+  /* Space, on a 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Layout */
+  --page-max: 75rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --tile-min: 10rem;
+}

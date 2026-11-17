@@ -1,0 +1,22 @@
+.product-shelf {
+  display: grid;
+  grid-auto-flow: column;
+  /* The next tile is cut at the edge: the hint that the row scrolls */
+  grid-auto-columns: minmax(var(--tile-min), calc((100% - 4 * var(--space-6)) / 5.4));
+  gap: var(--space-6);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--space-3);
+}
+
+.product-shelf__item {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 40rem) {
+  .product-shelf {
+    grid-auto-columns: 42%;
+    gap: var(--space-4);
+  }
+}

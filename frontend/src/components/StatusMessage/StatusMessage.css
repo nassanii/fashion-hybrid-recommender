@@ -1,0 +1,19 @@
+.status-message {
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--chambray-deep);
+  background: var(--chambray);
+}
+
+.status-message__title {
+  font-weight: 650;
+}
+
+.status-message__detail {
+  margin-top: var(--space-1);
+  max-width: 60ch;
+  font-size: var(--text-sm);
+}
+
+.status-message__retry {
+  margin-top: var(--space-4);
+}

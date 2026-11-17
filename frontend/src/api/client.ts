@@ -1,0 +1,60 @@
+// The only place that talks HTTP. Every endpoint function goes through apiGet.
+
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
+
+/** An API call that failed. status is null when the server could not be reached at all. */
+export class ApiError extends Error {
+  readonly status: number | null;
+
+  constructor(message: string, status: number | null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+type QueryValue = string | number | undefined;
+
+/**
+ * GET an API path and return the parsed JSON.
+ * Query values that are undefined or empty are left out of the URL.
+ */
+export async function apiGet<T>(
+  path: string,
+  query: Record<string, QueryValue> = {},
+  signal?: AbortSignal,
+): Promise<T> {
+  const url = new URL(API_URL + path);
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (error) {
+    // A cancelled request is not a failure: let the caller ignore it
+    if (signal?.aborted) throw error;
+    throw new ApiError(`The store's API at ${API_URL} is not responding.`, null);
+  }
+
+  if (!response.ok) {
+    throw new ApiError(await readErrorDetail(response), response.status);
+  }
+  return (await response.json()) as T;
+}
+
+/** FastAPI puts the reason in {"detail": "..."}; fall back to the status text. */
+async function readErrorDetail(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    if (body && typeof body === "object" && "detail" in body && typeof body.detail === "string") {
+      return body.detail;
+    }
+  } catch {
+    // Body was not JSON
+  }
+  return `The API answered ${response.status} ${response.statusText}.`;
+}

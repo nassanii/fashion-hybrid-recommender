@@ -1,0 +1,33 @@
+.product-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.product-tile__brand {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  font-variation-settings: "wdth" var(--width-condensed);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Source titles are long and noisy: show two lines at most */
+.product-tile__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--wash);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.product-tile__price {
+  margin-top: var(--space-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

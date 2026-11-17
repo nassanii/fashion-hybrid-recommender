@@ -1,0 +1,124 @@
+/* Reset and element defaults. Component styles live next to each component. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--indigo);
+  font-family: var(--font);
+  font-size: var(--text-md);
+  font-variation-settings: "wdth" var(--width-normal);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--thread);
+  outline-offset: 2px;
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Centered page column used by the header and every page */
+.page-column {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Section heading shared by shelves and the catalog */
+.section-title {
+  font-size: var(--text-xl);
+  font-weight: 650;
+  font-variation-settings: "wdth" var(--width-expanded);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.section-lede {
+  margin-top: var(--space-1);
+  max-width: 60ch;
+  color: var(--wash);
+  font-size: var(--text-sm);
+}
+
+/* The one button style; .button--primary is reserved for buying */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--indigo);
+  border-radius: 2px;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--chambray);
+}
+
+.button:disabled {
+  border-color: var(--chambray-deep);
+  color: var(--wash);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
