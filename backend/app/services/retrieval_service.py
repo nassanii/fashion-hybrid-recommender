@@ -156,3 +156,15 @@ class RetrievalService:
         Everything is precomputed in load_models, so this is just a read from the list and the dict.
         """
         return {item_id: self.pop_norm_dict[item_id] for item_id in self.pop_ranked_ids[:top_n]}
+
+    def sample_users(self, limit: int) -> list[tuple[str, int]]:
+        """
+        The users the CF model knows best: the ones with the most interactions, most first.
+        Returns [(user_id, interactions_count), ...], used by the store's user picker.
+        """
+        # Number of interactions per user (one number per row of the user x item matrix)
+        counts = np.diff(self.cf_matrix.indptr)
+        # Row positions sorted by count, biggest first, then keep the first `limit`
+        top_indices = np.argsort(-counts)[:limit]
+        # Position -> real user_id; int() turns numpy.int64 into a plain int for JSON
+        return [(self.cf_idx_to_user[i], int(counts[i])) for i in top_indices]

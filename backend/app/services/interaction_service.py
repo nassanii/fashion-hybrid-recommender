@@ -1,3 +1,6 @@
+import uuid
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.models import Interaction, Product, User
@@ -44,3 +47,52 @@ def create_interaction(db: Session, payload: InteractionCreateSchema) -> Interac
     db.commit()
     db.refresh(interaction)
     return interaction
+
+
+def get_user_interactions(db: Session, user_id: str, limit: int) -> list[Interaction]:
+    """
+    The latest interactions of one user, newest first.
+    (CQRS: this is a Query, it only reads)
+    A user with no interactions (or unknown) gets an empty list.
+    """
+
+    stmt = (
+        select(Interaction)
+        .where(Interaction.user_id == user_id)
+        .order_by(Interaction.created_at.desc())
+        .limit(limit)
+    )
+
+    return list(db.scalars(stmt).all())
+
+
+def get_purchased_item_ids(db: Session, user_id: str) -> list[str]:
+    """
+    Ids of every product this user purchased (each id once).
+    Used by /recommendations: never recommend what the user already bought.
+    """
+
+    stmt = (
+        select(Interaction.item_id)
+        .where(
+            Interaction.user_id == user_id,
+            Interaction.event_type == "purchase",
+        )
+        .distinct()
+    )
+    return list(db.scalars(stmt))
+
+
+def get_session_item_ids(db: Session, session_id: uuid.UUID) -> list[str]:
+    """
+    Ids of every product this session interacted with (any event type, each id once).
+    Used by /recommendations: do not show again what the visitor just saw.
+    """
+
+    stmt = (
+        select(Interaction.item_id)
+        .where(Interaction.session_id == session_id)
+        .distinct()
+    )
+
+    return list(db.scalars(stmt))
