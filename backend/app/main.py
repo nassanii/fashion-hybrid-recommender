@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.v1.interaction_router import interaction_router
 from backend.app.api.v1.product_router import product_router
 from backend.app.api.v1.recommendation_router import recommendation_router
+from backend.app.api.v1.user_router import user_router
 from backend.app.core.config import settings
 from backend.app.db.database import init_db
 from backend.app.services.catalog_service import CatalogService
@@ -50,6 +51,7 @@ app.add_middleware(
 app.include_router(recommendation_router, prefix=settings.API_V1_STR)
 app.include_router(product_router, prefix=settings.API_V1_STR)
 app.include_router(interaction_router, prefix=settings.API_V1_STR)
+app.include_router(user_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/health")
