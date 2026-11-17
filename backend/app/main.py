@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.v1.interaction_router import interaction_router
 from backend.app.api.v1.product_router import product_router
 from backend.app.api.v1.recommendation_router import recommendation_router
 from backend.app.core.config import settings
@@ -48,6 +49,7 @@ app.add_middleware(
 
 app.include_router(recommendation_router, prefix=settings.API_V1_STR)
 app.include_router(product_router, prefix=settings.API_V1_STR)
+app.include_router(interaction_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/health")

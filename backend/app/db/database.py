@@ -1,5 +1,7 @@
+from collections.abc import Iterator
+
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from backend.app.core.config import settings
 
@@ -36,4 +38,18 @@ def init_db() -> None:
         for schema in SCHEMAS:
             connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
         Base.metadata.create_all(connection)
+
+
+def get_db() -> Iterator[Session]:
+    """
+    FastAPI dependency: one session per request, always closed after the response.
+    (.NET equivalent: a DbContext registered as Scoped)
+    """
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
 
