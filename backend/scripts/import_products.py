@@ -41,7 +41,6 @@ def clean_products(df: pd.DataFrame) -> list[dict]:
     df["price"] = df["price"].astype("float64").round(2)
     df = df.astype(object).where(df.notna(), None)
     return df.to_dict("records")
-    ...
 
 
 def insert_products(rows: list[dict]) -> None:

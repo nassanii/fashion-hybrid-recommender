@@ -1,0 +1,21 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from backend.app.db.database import get_db
+from backend.app.schemas.interaction_schemas import InteractionCreateSchema, InteractionReadSchema
+from backend.app.services.interaction_service import ProductNotFoundError, create_interaction
+
+interaction_router = APIRouter()
+
+
+@interaction_router.post(
+    "/interactions",
+    response_model=InteractionReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    summary="Record an interaction",
+)
+def create_interaction_endpoint(payload: InteractionCreateSchema, db: Session = Depends(get_db)):
+    try:
+        return create_interaction(db, payload)
+    except ProductNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Product '{payload.item_id}' not found")
