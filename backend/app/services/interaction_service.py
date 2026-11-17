@@ -31,6 +31,7 @@ def create_interaction(db: Session, payload: InteractionCreateSchema) -> Interac
         user = db.get(User, payload.user_id)
         if user is None:
             db.add(User(user_id=payload.user_id))
+            db.flush()
 
     interaction = Interaction(
         user_id=payload.user_id,
