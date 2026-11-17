@@ -22,7 +22,7 @@ export function CatalogSection() {
   const pageCount = catalog.data ? Math.ceil(catalog.data.total / catalog.data.limit) : 0;
 
   return (
-    <section ref={sectionRef} className="home-section" aria-labelledby="catalog-title">
+    <section ref={sectionRef} id="catalog" className="home-section" aria-labelledby="catalog-title">
       <header className="home-section__header">
         <h2 id="catalog-title" className="section-title">
           The catalog

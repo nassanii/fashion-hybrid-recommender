@@ -7,6 +7,7 @@
   --indigo: #1e2b45; /* text, actions, the "taste" signal */
   --chambray: #dce3ec; /* quiet surfaces, photo frames */
   --chambray-deep: #c5d0dd; /* borders on chambray */
+  --mist: #eef1f5; /* behind product photos: their white background blends into it */
   --paper: #ffffff; /* page background; product photos are shot on white */
   --wash: #5f7390; /* secondary text */
   --selvedge: #a8242d; /* buying, and the "similar" signal */
@@ -25,6 +26,8 @@
   --text-lg: 1.25rem;
   --text-xl: 1.563rem;
   --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display: clamp(2.25rem, 5.5vw, 4rem);
 
   /* Space, on a 4px grid */
   --space-1: 0.25rem;
@@ -34,9 +37,13 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --header-height: 4rem;
 
   /* Layout */
   --page-max: 75rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
-  --tile-min: 10rem;
+  --tile-min: 13rem;
 }

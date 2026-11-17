@@ -55,9 +55,16 @@ a {
   outline-offset: 2px;
 }
 
-/* Text for screen readers only */
+/*
+ * Text for screen readers only.
+ * It is absolutely positioned, so its parent must be positioned too (see .product-tile):
+ * otherwise, inside a sideways-scrolling shelf, it escapes the shelf's clipping and widens the page.
+ */
 .visually-hidden {
   position: absolute;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -75,31 +82,42 @@ a {
 
 /* Section heading shared by shelves and the catalog */
 .section-title {
-  font-size: var(--text-xl);
-  font-weight: 650;
+  font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
+  font-weight: 700;
   font-variation-settings: "wdth" var(--width-expanded);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .section-lede {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
   max-width: 60ch;
   color: var(--wash);
-  font-size: var(--text-sm);
 }
 
-/* The one button style; .button--primary is reserved for buying */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Buttons: outlined by default; filled variants for the one main action of a place */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.5rem;
-  padding: 0 var(--space-4);
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-6);
   border: 1px solid var(--indigo);
   border-radius: 2px;
   background: var(--paper);
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 

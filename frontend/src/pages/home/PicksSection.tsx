@@ -1,20 +1,20 @@
-import { fetchRecommendations } from "../../api/recommendations";
+import type { RecommendationResponse } from "../../api/types";
 import { ProductShelf } from "../../components/ProductShelf/ProductShelf";
 import { StatusMessage } from "../../components/StatusMessage/StatusMessage";
-import { useAsync } from "../../hooks/useAsync";
+import type { AsyncResult } from "../../hooks/useAsync";
 
-const PICKS_COUNT = 12;
+interface PicksSectionProps {
+  picks: AsyncResult<RecommendationResponse>;
+}
 
 /**
- * The first thing on the home page: the recommender's picks.
+ * The recommender's picks for whoever is shopping.
  * A guest gets the cold start scenario (most bought items). Known shoppers arrive with T-17.
  */
-export function PicksSection() {
-  const picks = useAsync((signal) => fetchRecommendations({ topK: PICKS_COUNT }, signal), []);
-
+export function PicksSection({ picks }: PicksSectionProps) {
   return (
-    <section className="home-section" aria-labelledby="picks-title">
-      <header className="home-section__header">
+    <section id="picks" className="home-section" aria-labelledby="picks-title">
+      <header className="home-section__header home-section__header--with-arrows">
         <div>
           <h2 id="picks-title" className="section-title">
             Popular right now
