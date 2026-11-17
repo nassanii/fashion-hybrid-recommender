@@ -1,0 +1,39 @@
+.home {
+  padding-block: var(--space-16) var(--space-24);
+}
+
+.home-section + .home-section {
+  margin-top: var(--space-16);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--chambray-deep);
+}
+
+.home-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Room on the right for the shelf's Previous / Next buttons */
+.home-section__header--with-arrows {
+  padding-right: 7rem;
+}
+
+@media (max-width: 40rem) {
+  .home {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .home-section__header--with-arrows {
+    padding-right: 0;
+  }
+}
+
+.home-section__count {
+  color: var(--wash);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

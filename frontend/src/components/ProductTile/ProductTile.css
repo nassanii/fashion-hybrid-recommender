@@ -1,0 +1,49 @@
+.product-tile {
+  /* Keeps the hidden screen-reader text inside the tile (see .visually-hidden) */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.product-tile:hover .product-image {
+  background: var(--chambray);
+}
+
+.product-tile__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.product-tile__brand {
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variation-settings: "wdth" var(--width-condensed);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-tile__price {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Source titles are long and noisy: show two lines at most */
+.product-tile__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  color: var(--wash);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+}

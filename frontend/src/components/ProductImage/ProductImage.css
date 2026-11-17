@@ -1,0 +1,36 @@
+.product-image {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--mist);
+  overflow: hidden;
+}
+
+/* Absolutely placed, so a very large photo can never stretch the tile */
+.product-image img {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  /* The photos are shot on white: multiply makes that white take the mist color */
+  mix-blend-mode: multiply;
+}
+
+.product-image--missing {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--chambray);
+}
+
+.product-image__brand {
+  max-width: 100%;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0.85;
+}
