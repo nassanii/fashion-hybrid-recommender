@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from backend.app.core.config import settings
@@ -24,16 +24,17 @@ class Base(DeclarativeBase):
     """
 
 
-def init_db() -> None:
+def init_db(bind: Engine = engine) -> None:
     """
     Create the PostgreSQL schemas and all tables, if they do not exist yet.
     Safe to run on every startup: existing tables and their data are never changed.
+    `bind` is the database to set up: the real one by default, the test one in the tests.
     """
     # Importing the models registers every table in Base.metadata
     import backend.app.models  # noqa: F401
 
     # One transaction: either everything is created, or nothing is
-    with engine.begin() as connection:
+    with bind.begin() as connection:
         # Schemas first: a table cannot be created inside a schema that does not exist
         for schema in SCHEMAS:
             connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
