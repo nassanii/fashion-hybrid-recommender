@@ -72,7 +72,7 @@ def get_purchased_item_ids(db: Session, user_id: str) -> list[str]:
     Used by /recommendations: never recommend what the user already bought.
     """
 
-    stmt = ( 
+    stmt = (
         select(Interaction.item_id)
         .where(
             Interaction.user_id == user_id,
@@ -83,14 +83,13 @@ def get_purchased_item_ids(db: Session, user_id: str) -> list[str]:
     return list(db.scalars(stmt))
 
 
-
 def get_session_item_ids(db: Session, session_id: uuid.UUID) -> list[str]:
     """
     Ids of every product this session interacted with (any event type, each id once).
     Used by /recommendations: do not show again what the visitor just saw.
     """
 
-    stmt = ( 
+    stmt = (
         select(Interaction.item_id)
         .where(Interaction.session_id == session_id)
         .distinct()

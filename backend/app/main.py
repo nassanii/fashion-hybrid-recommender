@@ -28,6 +28,7 @@ async def lifespan(app: FastAPI):
     catalog_service = CatalogService()
     retrieval_service = RetrievalService()
     app.state.catalog_service = catalog_service
+    app.state.retrieval_service = retrieval_service
     app.state.recommender_service = RecommenderService(catalog_service, retrieval_service)
     yield
     # Shutdown: nothing to clean up yet
