@@ -36,6 +36,13 @@ export interface RecommendationMetadata {
   latency_ms: number;
 }
 
+/** SampleUserSchema: a demo shopper for the "Shopping as" menu */
+export interface SampleUser {
+  user_id: string;
+  /** Purchases/reviews this user has in the training data */
+  interactions_count: number;
+}
+
 /** RecommendationResponseSchema */
 export interface RecommendationResponse {
   results: RecommendedProduct[];
