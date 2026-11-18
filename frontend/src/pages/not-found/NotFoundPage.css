@@ -1,0 +1,19 @@
+.not-found {
+  padding-block: var(--space-24);
+}
+
+.not-found__title {
+  max-width: 18ch;
+  font-size: var(--text-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.not-found__detail {
+  max-width: 50ch;
+  margin-block: var(--space-6) var(--space-8);
+  color: var(--wash);
+  font-size: var(--text-lg);
+}
