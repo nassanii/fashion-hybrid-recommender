@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 
+import { ShopperMenu } from "./ShopperMenu";
 import "./StoreHeader.css";
 
 /**
  * Top bar, always visible: store name, links to the home sections, and who is shopping.
  * <Link> changes the address without reloading the store (lesson 3).
- * The shopper menu only has "Guest" for now; the demo shoppers arrive with T-17.
  */
 export function StoreHeader() {
   return (
@@ -18,12 +18,7 @@ export function StoreHeader() {
           <Link to="/#picks">Picks</Link>
           <Link to="/#catalog">Catalog</Link>
         </nav>
-        <label className="store-header__shopper">
-          <span className="store-header__shopper-label">Shopping as</span>
-          <select className="store-header__shopper-select" defaultValue="guest">
-            <option value="guest">Guest</option>
-          </select>
-        </label>
+        <ShopperMenu />
       </div>
     </header>
   );
