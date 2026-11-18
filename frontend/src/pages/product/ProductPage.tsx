@@ -7,6 +7,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { NotFoundPage } from "../not-found/NotFoundPage";
 import { ProductDetails } from "./ProductDetails";
 import "./ProductPage.css";
+import { SimilarPicks } from "./SimilarPicks";
 
 /**
  * /product/:id
@@ -43,6 +44,8 @@ export function ProductPage() {
       ) : (
         <StatusMessage title="Loading the product…" />
       )}
+
+      <SimilarPicks itemId={id} />
     </main>
   );
 }

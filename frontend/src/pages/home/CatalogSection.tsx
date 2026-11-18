@@ -23,7 +23,7 @@ export function CatalogSection() {
 
   return (
     <section ref={sectionRef} id="catalog" className="home-section" aria-labelledby="catalog-title">
-      <header className="home-section__header">
+      <header className="section-header">
         <h2 id="catalog-title" className="section-title">
           The catalog
         </h2>
