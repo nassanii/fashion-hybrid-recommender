@@ -1,4 +1,5 @@
 import { fetchRecommendations } from "../../api/recommendations";
+import { useShopper } from "../../context/shopper";
 import { useAsync } from "../../hooks/useAsync";
 import { CatalogSection } from "./CatalogSection";
 import { HomeHero } from "./HomeHero";
@@ -8,14 +9,17 @@ import { PicksSection } from "./PicksSection";
 const PICKS_COUNT = 12;
 
 export function HomePage() {
-  // Fetched once here: the hero's rail and the picks shelf show the same picks
-  const picks = useAsync((signal) => fetchRecommendations({ topK: PICKS_COUNT }, signal), []);
+  const { userId } = useShopper();
+
+  // Fetched once here: the hero's rail and the picks shelf show the same picks.
+  // [userId]: switching shopper in the header fetches that shopper's picks.
+  const picks = useAsync((signal) => fetchRecommendations({ userId, topK: PICKS_COUNT }, signal), [userId]);
 
   return (
     <main>
       <HomeHero picks={picks.data?.results} />
       <div className="home page-column">
-        <PicksSection picks={picks} />
+        <PicksSection picks={picks} hasShopper={userId !== undefined} />
         <CatalogSection />
       </div>
     </main>
