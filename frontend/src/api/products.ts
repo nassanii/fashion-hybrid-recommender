@@ -1,5 +1,5 @@
 import { apiGet } from "./client";
-import type { ProductPage } from "./types";
+import type { Product, ProductPage } from "./types";
 
 export const CATALOG_PAGE_SIZE = 20;
 
@@ -10,4 +10,9 @@ export function fetchProductPage(page: number, signal?: AbortSignal): Promise<Pr
     { limit: CATALOG_PAGE_SIZE, offset: page * CATALOG_PAGE_SIZE },
     signal,
   );
+}
+
+/** GET /products/{id}: one product. Fails with ApiError status 404 when it is not in the store. */
+export function fetchProduct(id: string, signal?: AbortSignal): Promise<Product> {
+  return apiGet<Product>(`/products/${encodeURIComponent(id)}`, {}, signal);
 }

@@ -95,6 +95,26 @@ a {
   color: var(--wash);
 }
 
+/* Heading row of a section: title + lede on the left, extras (count, arrows) on the right */
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Room on the right for a shelf's Previous / Next buttons */
+.section-header--with-arrows {
+  padding-right: 7rem;
+}
+
+@media (max-width: 40rem) {
+  .section-header--with-arrows {
+    padding-right: 0;
+  }
+}
+
 html {
   scroll-padding-top: calc(var(--header-height) + var(--space-4));
 }

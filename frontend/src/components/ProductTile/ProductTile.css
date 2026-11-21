@@ -4,6 +4,13 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  text-decoration: none;
+}
+
+.product-tile:hover .product-tile__title {
+  text-decoration: underline;
+  text-decoration-color: var(--thread);
+  text-underline-offset: 3px;
 }
 
 .product-tile:hover .product-image {

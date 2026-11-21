@@ -14,7 +14,7 @@ interface PicksSectionProps {
 export function PicksSection({ picks }: PicksSectionProps) {
   return (
     <section id="picks" className="home-section" aria-labelledby="picks-title">
-      <header className="home-section__header home-section__header--with-arrows">
+      <header className="section-header section-header--with-arrows">
         <div>
           <h2 id="picks-title" className="section-title">
             Popular right now
