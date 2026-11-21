@@ -1,4 +1,5 @@
 import type { Product } from "../../api/types";
+import { Price } from "../../components/Price/Price";
 import { ProductImage } from "../../components/ProductImage/ProductImage";
 import { displayBrand } from "../../lib/format";
 import "./HomeHero.css";
@@ -57,7 +58,12 @@ export function HomeHero({ picks }: HomeHeroProps) {
                     ) : (
                       <div className="rail__placeholder" />
                     )}
-                    <p className="rail__brand">{product ? displayBrand(product.brand) : " "}</p>
+                    <div className="rail__meta">
+                      <p className="rail__brand">{product ? displayBrand(product.brand) : " "}</p>
+                      {product && (
+                        <Price className="rail__price" amount={product.price} estimated={product.price_is_estimated} />
+                      )}
+                    </div>
                   </div>
                 </li>
               );

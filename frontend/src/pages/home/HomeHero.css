@@ -1,32 +1,40 @@
+/*
+ * The opening band. Indigo with a faint diagonal twill, the weave of real denim.
+ * The rail of three hanging picks is the store's one signature moment.
+ */
 .home-hero {
-  background: var(--indigo);
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 7px),
+    var(--indigo);
   color: var(--paper);
   overflow: hidden;
 }
 
 .home-hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: var(--space-12);
-  padding-block: var(--space-16) var(--space-16);
+  padding-block: var(--space-16) var(--space-24);
 }
 
 .home-hero__title {
-  max-width: 16ch;
+  max-width: 13ch;
   font-size: var(--text-display);
   font-weight: 800;
   font-variation-settings: "wdth" 125;
-  line-height: 0.98;
+  line-height: 0.96;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .home-hero__lede {
-  max-width: 46ch;
+  max-width: 42ch;
   margin-top: var(--space-6);
   color: var(--chambray);
   font-size: var(--text-lg);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .home-hero__actions {
@@ -48,12 +56,13 @@
 }
 
 .button--ghost-light {
-  border-color: var(--chambray);
+  border-color: rgb(220 227 236 / 0.5);
   background: transparent;
   color: var(--paper);
 }
 
 .button--ghost-light:hover:not(:disabled) {
+  border-color: var(--chambray);
   background: rgb(255 255 255 / 0.08);
 }
 
@@ -64,29 +73,43 @@
   padding-top: var(--space-4);
 }
 
+/* The rail itself runs off the right edge of the screen, like a shop fitting */
 .rail__bar {
-  height: 3px;
-  margin-inline: calc(-1 * var(--space-4));
-  border-radius: 2px;
+  height: 4px;
+  margin-right: calc(-1 * var(--gutter) - 50vw);
+  margin-left: calc(-1 * var(--space-4));
+  border-radius: var(--radius-pill);
   background: var(--thread);
 }
 
 .rail__items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
+/* Each pick hangs from the rail and tilts a little, like a garment that was just put back */
 .rail__item {
+  --tilt: -2deg;
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform: rotate(var(--tilt));
+  transform-origin: top center;
 }
 
-/* Different string lengths, so the picks hang at different heights like real garments */
+.rail__item:nth-child(2) {
+  --tilt: 1.5deg;
+}
+
+.rail__item:nth-child(3) {
+  --tilt: -1deg;
+}
+
+/* Different string lengths, so the picks hang at different heights */
 .rail__string {
-  width: 1px;
-  height: var(--space-6);
+  width: 1.5px;
+  height: var(--space-8);
   background: var(--thread);
 }
 
@@ -95,24 +118,54 @@
 }
 
 .rail__item:nth-child(3) .rail__string {
-  height: var(--space-8);
+  height: var(--space-12);
 }
 
 .rail__card {
+  position: relative;
   width: 100%;
-  padding: var(--space-2) var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 6px;
   background: var(--paper);
   color: var(--indigo);
+  box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.6);
+}
+
+/* The punched hole the thread goes through */
+.rail__card::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--thread);
+  border-radius: 50%;
+  background: var(--indigo);
+  transform: translateX(-50%);
+}
+
+.rail__card .product-image {
+  border-radius: 4px;
 }
 
 .rail__placeholder {
   aspect-ratio: 4 / 5;
+  border-radius: 4px;
   background: var(--mist);
 }
 
+.rail__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
 .rail__brand {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
+  min-width: 0;
+  font-size: var(--text-sm);
   font-weight: 700;
   font-variation-settings: "wdth" var(--width-condensed);
   overflow: hidden;
@@ -120,15 +173,64 @@
   white-space: nowrap;
 }
 
+.rail__price {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one motion on the page: the picks swing once, then settle */
+@media (prefers-reduced-motion: no-preference) {
+  .rail__item {
+    animation: rail-swing 1.6s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  }
+
+  .rail__item:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .rail__item:nth-child(3) {
+    animation-delay: 160ms;
+  }
+}
+
+@keyframes rail-swing {
+  0% {
+    transform: rotate(calc(var(--tilt) + 7deg));
+  }
+  35% {
+    transform: rotate(calc(var(--tilt) - 4deg));
+  }
+  65% {
+    transform: rotate(calc(var(--tilt) + 1.5deg));
+  }
+  100% {
+    transform: rotate(var(--tilt));
+  }
+}
+
 @media (max-width: 52rem) {
   .home-hero__inner {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
-    padding-block: var(--space-12);
+    padding-block: var(--space-12) var(--space-16);
   }
 
   .home-hero__lede {
     font-size: var(--text-md);
+  }
+
+  .rail__items {
+    gap: var(--space-3);
+  }
+
+  .rail__card {
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .rail__price {
+    display: none;
   }
 
   .rail__item:nth-child(2) .rail__string {

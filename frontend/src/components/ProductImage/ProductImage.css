@@ -1,6 +1,7 @@
 .product-image {
   position: relative;
   aspect-ratio: 4 / 5;
+  border-radius: var(--radius-photo);
   background: var(--mist);
   overflow: hidden;
 }
