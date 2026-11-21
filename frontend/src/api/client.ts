@@ -31,12 +31,28 @@ export async function apiGet<T>(
     }
   }
 
+  return send<T>(url, { signal });
+}
+
+/**
+ * POST a JSON body to an API path and return the parsed JSON answer.
+ * The JSON content type makes the browser ask the API first (CORS preflight, an OPTIONS request).
+ */
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return send<T>(new URL(API_URL + path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function send<T>(url: URL, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, { signal });
+    response = await fetch(url, init);
   } catch (error) {
     // A cancelled request is not a failure: let the caller ignore it
-    if (signal?.aborted) throw error;
+    if (init.signal?.aborted) throw error;
     throw new ApiError(`The store's API at ${API_URL} is not responding.`, null);
   }
 

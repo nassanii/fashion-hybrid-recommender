@@ -4,25 +4,29 @@ import { StatusMessage } from "../../components/StatusMessage/StatusMessage";
 import { useShopper } from "../../context/shopper";
 import { useAsync } from "../../hooks/useAsync";
 import { picksCopy } from "../../lib/scenarios";
+import { SESSION_ID } from "../../lib/session";
 
 const PICKS_COUNT = 10;
 
 interface SimilarPicksProps {
   /** The product being viewed */
   itemId: string;
+  /** Changes after a purchase, to fetch the picks again */
+  refreshKey: number;
 }
 
 /**
  * "You may also like": picks for the product being viewed.
  * A guest gets items similar to it; a known shopper gets a mix of their taste and similar items.
  * The shopper comes from ShopperContext, so ProductPage doesn't need to pass it down.
- * [itemId, userId]: a new product or a new shopper fetches new picks.
+ * [itemId, userId, refreshKey]: a new product, a new shopper or a purchase fetches new picks.
  */
-export function SimilarPicks({ itemId }: SimilarPicksProps) {
+export function SimilarPicks({ itemId, refreshKey }: SimilarPicksProps) {
   const { userId } = useShopper();
   const picks = useAsync(
-    (signal) => fetchRecommendations({ currentItemId: itemId, userId, topK: PICKS_COUNT }, signal),
-    [itemId, userId],
+    (signal) =>
+      fetchRecommendations({ currentItemId: itemId, userId, sessionId: SESSION_ID, topK: PICKS_COUNT }, signal),
+    [itemId, userId, refreshKey],
   );
 
   const scenario = picks.loading ? undefined : picks.data?.metadata.scenario;
