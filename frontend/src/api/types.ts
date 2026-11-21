@@ -28,10 +28,17 @@ export interface RecommendedProduct extends Product {
   pop_score: number;
 }
 
+/** The mix of the three signals for a scenario (they add up to 1) */
+export interface SignalWeights {
+  alpha_cf: number;
+  beta_cb: number;
+  gamma_pop: number;
+}
+
 /** RecommendationMetadataSchema: how the last set of picks was made */
 export interface RecommendationMetadata {
   scenario: string;
-  weights: Record<string, number>;
+  weights: SignalWeights;
   candidates_evaluated: number;
   latency_ms: number;
 }

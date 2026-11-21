@@ -1,6 +1,7 @@
 import type { RecommendationResponse } from "../../api/types";
 import { ProductShelf } from "../../components/ProductShelf/ProductShelf";
 import { StatusMessage } from "../../components/StatusMessage/StatusMessage";
+import { WhyPanel } from "../../components/WhyPanel/WhyPanel";
 import type { AsyncResult } from "../../hooks/useAsync";
 import { picksCopy } from "../../lib/scenarios";
 
@@ -28,6 +29,7 @@ export function PicksSection({ picks, hasShopper }: PicksSectionProps) {
             {copy.title}
           </h2>
           <p className="section-lede">{copy.lede}</p>
+          <WhyPanel metadata={picks.data?.metadata} why={copy.why} />
         </div>
       </header>
 

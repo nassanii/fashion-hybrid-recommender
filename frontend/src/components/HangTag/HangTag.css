@@ -1,0 +1,62 @@
+/* A paper tag tied to the tile with gold thread: the model's reasoning is "stitched" in thread (tokens.css) */
+.hang-tag {
+  position: relative;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+  border: 1px dashed var(--thread);
+  border-radius: 2px 10px 10px 2px;
+  background: var(--paper);
+}
+
+/* The punched hole the thread goes through */
+.hang-tag::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--thread);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.hang-tag__bars {
+  display: grid;
+  gap: 3px;
+}
+
+.hang-tag__row {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hang-tag__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variation-settings: "wdth" var(--width-condensed);
+  color: var(--wash);
+}
+
+.hang-tag__track {
+  height: 5px;
+  background: var(--mist);
+}
+
+.hang-tag__fill {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+}
+
+.hang-tag__row--taste {
+  --signal: var(--indigo);
+}
+.hang-tag__row--similar {
+  --signal: var(--selvedge);
+}
+.hang-tag__row--popular {
+  --signal: var(--thread);
+}

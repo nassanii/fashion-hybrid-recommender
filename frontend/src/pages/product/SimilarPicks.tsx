@@ -1,6 +1,7 @@
 import { fetchRecommendations } from "../../api/recommendations";
 import { ProductShelf } from "../../components/ProductShelf/ProductShelf";
 import { StatusMessage } from "../../components/StatusMessage/StatusMessage";
+import { WhyPanel } from "../../components/WhyPanel/WhyPanel";
 import { useShopper } from "../../context/shopper";
 import { useAsync } from "../../hooks/useAsync";
 import { picksCopy } from "../../lib/scenarios";
@@ -40,6 +41,7 @@ export function SimilarPicks({ itemId, refreshKey }: SimilarPicksProps) {
             {copy.title}
           </h2>
           <p className="section-lede">{copy.lede}</p>
+          <WhyPanel metadata={picks.data?.metadata} why={copy.why} />
         </div>
       </header>
 
