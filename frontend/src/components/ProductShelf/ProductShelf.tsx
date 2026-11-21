@@ -1,17 +1,18 @@
 import { useRef } from "react";
 
-import type { Product } from "../../api/types";
+import type { RecommendedProduct } from "../../api/types";
+import { HangTag } from "../HangTag/HangTag";
 import { ProductTile } from "../ProductTile/ProductTile";
 import "./ProductShelf.css";
 
 interface ProductShelfProps {
-  products: Product[];
+  products: RecommendedProduct[];
   /** Read by screen readers, e.g. "Popular right now" */
   label: string;
 }
 
 /**
- * A single row of products that scrolls sideways. Used for every set of picks.
+ * A single row of picks that scrolls sideways, each with its hang tag (why it was picked).
  * Touch screens swipe; mouse users also get Previous / Next buttons.
  */
 export function ProductShelf({ products, label }: ProductShelfProps) {
@@ -36,7 +37,9 @@ export function ProductShelf({ products, label }: ProductShelfProps) {
       <ul ref={listRef} className="product-shelf__list" aria-label={label}>
         {products.map((product) => (
           <li key={product.item_id} className="product-shelf__item">
-            <ProductTile product={product} />
+            <ProductTile product={product}>
+              <HangTag product={product} />
+            </ProductTile>
           </li>
         ))}
       </ul>

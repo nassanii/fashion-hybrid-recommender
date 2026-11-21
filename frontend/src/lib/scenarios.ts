@@ -4,24 +4,30 @@
 export interface PicksCopy {
   title: string;
   lede: string;
+  /** How the model made these picks, for the "Why these picks?" panel */
+  why: string;
 }
 
 const COPY: Record<string, PicksCopy> = {
   "Pure Cold Start (Global Popularity)": {
     title: "Popular right now",
     lede: "You're browsing as a guest, so these are the items most people bought.",
+    why: "The store knows nothing about you yet, so it ranks only by how often each item was bought.",
   },
   "Registered User (Home Feed)": {
     title: "Picked for you",
     lede: "Based on what this shopper bought before, and what shoppers with similar taste bought.",
+    why: "Mostly taste: items bought by shoppers whose past orders look like this shopper's, with a little popularity.",
   },
   "Cold Start User + Active Item": {
     title: "You may also like",
     lede: "Items that look and read like the one you're viewing.",
+    why: "You're a guest, so the product you're viewing leads: items with similar titles and brands, with some popularity.",
   },
   "Registered User + Active Item": {
     title: "You may also like",
     lede: "A mix of this shopper's taste and items similar to the one you're viewing.",
+    why: "Taste leads, the product you're viewing adds similar items, and popularity breaks ties.",
   },
 };
 
