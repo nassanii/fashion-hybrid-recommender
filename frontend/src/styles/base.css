@@ -145,6 +145,17 @@ html {
   background: var(--chambray);
 }
 
+/* The one main action of a place */
+.button--filled {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: var(--paper);
+}
+
+.button--filled:hover:not(:disabled) {
+  background: #2c3d5e;
+}
+
 .button:disabled {
   border-color: var(--chambray-deep);
   color: var(--wash);

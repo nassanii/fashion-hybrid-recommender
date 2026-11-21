@@ -48,3 +48,24 @@ export interface RecommendationResponse {
   results: RecommendedProduct[];
   metadata: RecommendationMetadata;
 }
+
+/** Matches EventType in backend/app/schemas/interaction_schemas.py */
+export type EventType = "view" | "add_to_cart" | "purchase";
+
+/** Matches InteractionCreateSchema: what the store sends when the shopper does something */
+export interface InteractionCreate {
+  user_id?: string;
+  session_id: string;
+  item_id: string;
+  event_type: EventType;
+}
+
+/** Matches InteractionReadSchema: the saved row */
+export interface Interaction {
+  id: number;
+  user_id: string | null;
+  session_id: string;
+  item_id: string;
+  event_type: EventType;
+  created_at: string;
+}

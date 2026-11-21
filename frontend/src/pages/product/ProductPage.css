@@ -57,6 +57,30 @@
   font-size: var(--text-sm);
 }
 
+/* ---------- buy buttons ---------- */
+
+.product-actions {
+  margin-top: var(--space-8);
+}
+
+.product-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.product-actions__buttons .button {
+  flex: 1 1 10rem;
+}
+
+/* Always present (empty when idle) so screen readers hear the change and the layout doesn't jump */
+.product-actions__message {
+  min-height: 1.5em;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 /* ---------- picks below the product ---------- */
 
 .product-page__picks {
