@@ -42,6 +42,10 @@
 
   --header-height: 4rem;
 
+  /* Corners: each kind of thing has its own, so shape tells what it is */
+  --radius-photo: 10px; /* product photos */
+  --radius-pill: 999px; /* buttons and menus: things you press */
+
   /* Layout */
   --page-max: 75rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);

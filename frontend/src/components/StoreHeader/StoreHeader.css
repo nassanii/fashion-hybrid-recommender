@@ -2,10 +2,12 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--paper);
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   /* The selvedge edge: a thin red line on white, like the finished edge of raw denim */
   border-top: 3px solid var(--selvedge);
-  border-bottom: 1px solid var(--chambray-deep);
+  border-bottom: 1px solid rgb(197 208 221 / 0.7);
 }
 
 .store-header__bar {
@@ -59,11 +61,22 @@
   min-height: 2.5rem;
   min-width: 0;
   max-width: 20rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--indigo);
-  border-radius: 2px;
-  background: var(--paper);
+  padding: 0 2.5rem 0 var(--space-4);
+  border: 1px solid var(--chambray-deep);
+  border-radius: var(--radius-pill);
+  appearance: none;
+  /* Own chevron, drawn in indigo, instead of the browser's */
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%231e2b45' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right var(--space-4) center;
+  font-size: var(--text-sm);
   font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.store-header__shopper-select:hover {
+  border-color: var(--indigo);
 }
 
 @media (max-width: 40rem) {

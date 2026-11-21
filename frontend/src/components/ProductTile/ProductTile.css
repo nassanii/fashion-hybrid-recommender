@@ -52,5 +52,6 @@
   color: var(--wash);
   font-size: var(--text-sm);
   font-weight: 400;
+  text-wrap: pretty;
   line-height: 1.4;
 }
