@@ -58,7 +58,7 @@
 .store-header__shopper-select {
   min-height: 2.5rem;
   min-width: 0;
-  max-width: 16rem;
+  max-width: 20rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--indigo);
   border-radius: 2px;
