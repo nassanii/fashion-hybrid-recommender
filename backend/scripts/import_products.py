@@ -8,7 +8,8 @@ import os
 import time
 
 import pandas as pd
-from sqlalchemy import delete, insert
+from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
 
 from backend.app.core.config import settings
 from backend.app.db.database import SessionLocal, init_db
@@ -45,13 +46,25 @@ def clean_products(df: pd.DataFrame) -> list[dict]:
 
 def insert_products(rows: list[dict]) -> None:
     """
-    Replace every product in store.products with the given rows, in one transaction
+    Make store.products match the given rows, in one transaction:
+    - upsert every row (insert new ids, update existing ones)
+    - delete products that are no longer in the file
+    Deleting everything first would fail once interactions reference products.
     """
+    new_ids = {row["item_id"] for row in rows}
     with SessionLocal() as session, session.begin():
-        # Start from an empty table, so running the script twice gives the same result
-        session.execute(delete(Product))
         for start in range(0, len(rows), BATCH_SIZE):
-            session.execute(insert(Product), rows[start:start + BATCH_SIZE])
+            stmt = insert(Product).values(rows[start:start + BATCH_SIZE])
+            update_cols = {col: stmt.excluded[col] for col in COLUMNS if col != "item_id"}
+            session.execute(stmt.on_conflict_do_update(index_elements=["item_id"], set_=update_cols))
+        # Products dropped from the file (e.g. merged variants) go away,
+        # unless an interaction still points at them, which raises an error
+        old_ids = set(session.scalars(select(Product.item_id)))
+        stale_ids = list(old_ids - new_ids)
+        for start in range(0, len(stale_ids), BATCH_SIZE):
+            batch = stale_ids[start:start + BATCH_SIZE]
+            session.execute(delete(Product).where(Product.item_id.in_(batch)))
+        print(f"Removed {len(stale_ids):,} products no longer in the file")
 
 
 def main() -> None:
