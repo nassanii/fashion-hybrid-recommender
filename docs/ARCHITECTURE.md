@@ -11,25 +11,27 @@ The system has two parts that never run at the same time:
 
 ```mermaid
 flowchart LR
-    subgraph Offline["Offline (notebooks)"]
-        raw[(Amazon reviews + metadata)] --> clean[01 cleaning]
-        clean --> parquet[(interactions.parquet<br/>products.parquet)]
-        parquet --> pop[02 popularity]
-        parquet --> cb[03 TF-IDF]
-        parquet --> cf[04 SVD]
-        pop & cb & cf --> models[(ai/models/)]
+    subgraph Offline["Offline: notebooks"]
+        raw[("Amazon reviews and metadata")] --> clean["01 cleaning"]
+        clean --> parquet[("interactions.parquet, products.parquet")]
+        parquet --> pop["02 popularity"]
+        parquet --> cb["03 TF-IDF"]
+        parquet --> cf["04 SVD"]
+        pop --> models[("ai/models")]
+        cb --> models
+        cf --> models
     end
 
-    subgraph Online
-        web[React storefront :5173] -->|JSON| api[FastAPI :8000]
-        api --> rec[RecommenderService]
-        rec --> retr[RetrievalService]
-        rec --> cat[CatalogService]
-        api --> db[(PostgreSQL :5432)]
+    subgraph Online["Online: every request"]
+        web["React storefront :5173"] -->|JSON| api["FastAPI :8000"]
+        api --> rec["RecommenderService"]
+        rec --> retr["RetrievalService"]
+        rec --> cat["CatalogService"]
+        api --> db[("PostgreSQL :5432")]
     end
 
-    models -.loaded at startup.-> retr
-    parquet -.loaded at startup.-> cat
+    models -.->|loaded at startup| retr
+    parquet -.->|loaded at startup| cat
 ```
 
 The API never trains anything. After retraining, restart the server so it loads the new models.
@@ -120,8 +122,8 @@ With a fixed 0.60 / 0.30 / 0.10 mix, collaborative filtering took every top slot
 
 ```mermaid
 flowchart LR
-    item[current item] --> cb200[CB: 200 similar items] --> rerank[CF re-ranks them] --> s[first 5: section=similar]
-    both[user + item] --> funnel[usual funnel 0.60/0.30/0.10] --> f[last 5: section=for_you]
+    item["current item"] --> cb200["CB: 200 similar items"] --> rerank["CF re-ranks them"] --> s["first 5: similar"]
+    both["user and item"] --> funnel["usual funnel 0.60, 0.30, 0.10"] --> f["last 5: for_you"]
 ```
 
 Both sections share the seen-titles set and brand counts, so the second never repeats the first. Settings: `SIMILAR_SLOTS = 5`, `ANCHOR_POOL_SIZE = 200` in `core/config.py`.

@@ -24,30 +24,32 @@ fashion_recommender
 
 ```mermaid
 erDiagram
-    store_users ||--o{ recsys_interactions : "makes (0..N)"
-    store_products ||--o{ recsys_interactions : "receives (0..N)"
+    STORE_USERS ||--o{ RECSYS_INTERACTIONS : makes
+    STORE_PRODUCTS ||--o{ RECSYS_INTERACTIONS : receives
 
-    store_users["store.users"] {
-        varchar20 user_id PK "Amazon id, same key the CF model uses"
-        timestamptz created_at "first visit (UTC)"
+    STORE_USERS {
+        varchar user_id PK "Amazon id, same key as the CF model"
+        timestamptz created_at "first visit, UTC"
     }
-    store_products["store.products"] {
-        varchar10 item_id PK "Amazon id"
-        text title "NULL allowed"
+    STORE_PRODUCTS {
+        varchar item_id PK "Amazon ASIN"
+        text title "nullable"
         text brand
-        numeric price "NUMERIC(10,2)"
+        numeric price "NUMERIC 10,2"
         boolean price_is_estimated
-        text image_url "NULL allowed"
+        text image_url "nullable"
     }
-    recsys_interactions["recsys.interactions"] {
+    RECSYS_INTERACTIONS {
         bigint id PK "identity"
-        varchar20 user_id FK "NULL = guest"
+        varchar user_id FK "null means guest"
         uuid session_id "from the browser"
-        varchar10 item_id FK
-        varchar20 event_type "view | add_to_cart | purchase"
+        varchar item_id FK
+        varchar event_type "view, add_to_cart or purchase"
         timestamptz created_at "UTC"
     }
 ```
+
+`STORE_USERS` is `store.users`, `STORE_PRODUCTS` is `store.products`, and `RECSYS_INTERACTIONS` is `recsys.interactions`.
 
 `users` and `products` have a many-to-many relationship through `interactions`, which also stores what happened and when.
 
