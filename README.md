@@ -60,7 +60,27 @@ The first evaluation scored only **9.4% Recall@10**, and the number was wrong fo
 
 After isolating the training data in time, adding a check that the train and test sets share zero interactions, and fixing the masking bug, Recall@10 rose to **37.83%**: a number that can be trusted.
 
-> The hybrid funnel's own benchmark is being re-run: the current notebook reuses models trained on the full dataset, so it has the same temporal leakage described above.
+> The split above is per user, so one user's training data can come from after another user's test period. The hybrid funnel benchmark below uses a stricter global cutoff.
+
+### Hybrid funnel benchmark
+
+The full funnel is evaluated in `06_hybrid_honest_evaluation` with **one global time cutoff** (2017-03-18, 80% of interactions before it). Popularity, TF-IDF, and SVD are all rebuilt from the data before the cutoff, so no model sees anything that happened after it. Test users are split by what the store knows about them:
+
+| Segment (2,000 sampled users each) | Input | Recall@10 | NDCG@10 | Hit@10 |
+|---|---|---|---|---|
+| Returning user, viewing an item | history + last item | **1.98%** | 0.97% | 2.06% |
+| Returning user, home feed | history | 1.10% | 0.61% | 1.20% |
+| Returning user, popularity only | none | 0.85% | 0.39% | 0.95% |
+| New user, viewing an item | first item after the cutoff | **4.68%** | 2.70% | 4.78% |
+| New user, popularity only | none | 1.48% | 0.78% | 1.72% |
+
+What the numbers say:
+
+- The funnel beats popularity in every segment: about **2.3×** for returning users and **3.2×** for new users.
+- The item being viewed is the strongest signal. Adding it doubles recall for returning users.
+- The absolute numbers are low because the data is very sparse (most users write one or two reviews), and 13.7% of test interactions are on items that did not exist before the cutoff, which no model can recommend.
+- An earlier version of this benchmark reported **40.58% Recall@10**. It reused models trained on the full dataset, so the future leaked in.
+- A first run of the new benchmark gave new users **52% Recall@10**, also wrong: Amazon copies one review onto every color and size of a product, in the same second. The "next purchase" was often the same product in another color. Only purchases made later, with a different title, count as correct.
 
 ## API
 
@@ -132,7 +152,8 @@ The dataset and trained models are too large for Git, so you generate them local
 | `02_popularity_baseline` | `ai/models/popularity_baseline.parquet` |
 | `03_content_based_tfidf` | `ai/models/content_based_tfidf.joblib` |
 | `04_collaborative_filtering` | `ai/models/collaborative_filtering.joblib` |
-| `05_cf_temporal_evaluation` | The leakage-free benchmark above (no files) |
+| `05_cf_temporal_evaluation` | The collaborative filtering benchmark above (no files) |
+| `06_hybrid_honest_evaluation` | The hybrid funnel benchmark above (no files) |
 
 `scikit-learn` is pinned to the exact version used to save the TF-IDF model. If you retrain with a newer version, update the pin in `requirements.txt`.
 
@@ -149,6 +170,7 @@ Startup takes about 4 seconds while the models load into memory.
 ## Known limitations
 
 - **Estimated prices:** about 90% of products have no price in the source data. For the storefront demo, these get a price sampled from the real price distribution (fixed seed), and every product carries `price_is_estimated` so an estimated price is never shown as a real one. Near-identical variants can therefore get quite different estimated prices.
+- **Product variants:** Amazon lists each color and size as its own product and copies reviews across them. This inflates similarity and popularity for products with many variants; merging variants during cleaning is on the backlog.
 - **No online learning:** new interactions do not change recommendations until the models are retrained.
 - **Ties are not deterministic:** two items with exactly the same score can swap places between server restarts.
 - **Latency is measured in-process only** (`python -m backend.scripts.benchmark_recommender`, 200 calls per scenario): mean 0.3 ms for cold start up to 10 ms for a known user on a product page, on a laptop. End-to-end HTTP latency will be measured on the deployed server.
@@ -161,7 +183,7 @@ Startup takes about 4 seconds while the models load into memory.
 - [x] 5-stage hybrid funnel
 - [x] Recommendations and products API, with validation, CORS, and logging
 - [x] Data quality fixes: scraped-code titles removed, HTML stripped, estimated prices flagged
-- [ ] Leakage-free benchmark of the hybrid funnel
+- [x] Leakage-free benchmark of the hybrid funnel
 - [ ] Automated tests (pytest)
 - [ ] Interactions database (SQLite): exclude items a user already viewed or bought
 - [ ] React storefront with a "why this recommendation?" panel
