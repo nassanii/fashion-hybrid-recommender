@@ -64,21 +64,22 @@ After isolating the training data in time, adding a check that the train and tes
 
 ### Hybrid funnel benchmark
 
-The full funnel is evaluated in `06_hybrid_honest_evaluation` with **one global time cutoff** (2017-03-18, 80% of interactions before it). Popularity, TF-IDF, and SVD are all rebuilt from the data before the cutoff, so no model sees anything that happened after it. Test users are split by what the store knows about them:
+The full funnel is evaluated in `06_hybrid_honest_evaluation` with **one global time cutoff** (2017-03-15, 80% of interactions before it). Popularity, TF-IDF, and SVD are all rebuilt from the data before the cutoff, so no model sees anything that happened after it. Test users are split by what the store knows about them (up to 2,000 sampled users per segment):
 
-| Segment (2,000 sampled users each) | Input | Recall@10 | NDCG@10 | Hit@10 |
-|---|---|---|---|---|
-| Returning user, viewing an item | history + last item | **1.98%** | 0.97% | 2.06% |
-| Returning user, home feed | history | 1.10% | 0.61% | 1.20% |
-| Returning user, popularity only | none | 0.85% | 0.39% | 0.95% |
-| New user, viewing an item | first item after the cutoff | **4.68%** | 2.70% | 4.78% |
-| New user, popularity only | none | 1.48% | 0.78% | 1.72% |
+| Segment | Input | Recall@10 | NDCG@10 | Hit@10 | Recall@10 before merging variants |
+|---|---|---|---|---|---|
+| Returning user, viewing an item | history + last item | **2.40%** | 1.19% | 2.50% | 1.98% |
+| Returning user, home feed | history | 1.71% | 0.93% | 1.85% | 1.10% |
+| Returning user, popularity only | none | 1.07% | 0.61% | 1.10% | 0.85% |
+| New user, viewing an item | first item after the cutoff | **4.04%** | 2.60% | 4.21% | 4.68% |
+| New user, popularity only | none | 0.80% | 0.42% | 0.80% | 1.48% |
 
 What the numbers say:
 
-- The funnel beats popularity in every segment: about **2.3×** for returning users and **3.2×** for new users.
-- The item being viewed is the strongest signal. Adding it doubles recall for returning users.
-- The absolute numbers are low because the data is very sparse (most users write one or two reviews), and 13.7% of test interactions are on items that did not exist before the cutoff, which no model can recommend.
+- The funnel beats popularity in every segment: about **2.2×** for returning users and **5×** for new users.
+- The item being viewed is the strongest signal: it lifts recall for returning users from 1.71% to 2.40%.
+- Merging product variants (each color and size was its own product) made returning users' recall rise by about a fifth. The new-user segment changed users (878 instead of 523), so its before/after is not a direct comparison.
+- The absolute numbers are low because the data is very sparse (most users write one or two reviews), and 13.6% of test interactions are on items that did not exist before the cutoff, which no model can recommend.
 - An earlier version of this benchmark reported **40.58% Recall@10**. It reused models trained on the full dataset, so the future leaked in.
 - A first run of the new benchmark gave new users **52% Recall@10**, also wrong: Amazon copies one review onto every color and size of a product, in the same second. The "next purchase" was often the same product in another color. Only purchases made later, with a different title, count as correct.
 
@@ -170,14 +171,14 @@ Startup takes about 4 seconds while the models load into memory.
 ## Known limitations
 
 - **Estimated prices:** about 90% of products have no price in the source data. For the storefront demo, these get a price sampled from the real price distribution (fixed seed), and every product carries `price_is_estimated` so an estimated price is never shown as a real one. Near-identical variants can therefore get quite different estimated prices.
-- **Product variants:** Amazon lists each color and size as its own product and copies reviews across them. This inflates similarity and popularity for products with many variants; merging variants during cleaning is on the backlog.
+- **Product variants:** Amazon lists each color and size as its own product and copies reviews across them. Cleaning merges products with the same title and brand (186k to 175k products); variants with different titles are still separate.
 - **No online learning:** new interactions do not change recommendations until the models are retrained.
 - **Ties are not deterministic:** two items with exactly the same score can swap places between server restarts.
 - **Latency is measured in-process only** (`python -m backend.scripts.benchmark_recommender`, 200 calls per scenario): mean 0.3 ms for cold start up to 10 ms for a known user on a product page, on a laptop. End-to-end HTTP latency will be measured on the deployed server.
 
 ## Roadmap
 
-- [x] Data cleaning: 875k interactions, 186k products
+- [x] Data cleaning: 861k interactions, 175k products (variants merged)
 - [x] Models: popularity, TF-IDF content-based, SVD collaborative filtering
 - [x] Leakage-free temporal evaluation of collaborative filtering
 - [x] 5-stage hybrid funnel
