@@ -4,7 +4,7 @@
 # ==============================================================================
 
 # --- Documentation (Excluded from Remote Repository as requested) ---
-DOCS/
+docs/private/
 *.aux
 *.fdb_latexmk
 *.fls
