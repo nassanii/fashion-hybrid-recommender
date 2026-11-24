@@ -116,6 +116,8 @@ curl "http://127.0.0.1:8000/api/v1/products?limit=20&offset=20"
 
 ## Architecture
 
+Full write-ups: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (offline pipeline, services, funnel, frontend, design decisions) and [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) (schemas, tables, indexes).
+
 The backend separates the three responsibilities into services, wired together at startup:
 
 ```
