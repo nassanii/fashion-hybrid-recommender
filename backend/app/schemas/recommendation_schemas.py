@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 from backend.app.schemas.product_schemas import ProductSchema
@@ -10,6 +12,8 @@ class RecommendedItemSchema(ProductSchema):
     cf_score: float
     cb_score: float
     pop_score: float
+    # "similar": anchored on the current item; "for_you": the shopper's taste (T-31)
+    section: Literal["similar", "for_you"] = "for_you"
 
 
 class RecommendationMetadataSchema(BaseModel):

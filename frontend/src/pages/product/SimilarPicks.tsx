@@ -1,4 +1,5 @@
 import { fetchRecommendations } from "../../api/recommendations";
+import type { RecommendedProduct } from "../../api/types";
 import { ProductShelf } from "../../components/ProductShelf/ProductShelf";
 import { StatusMessage } from "../../components/StatusMessage/StatusMessage";
 import { WhyPanel } from "../../components/WhyPanel/WhyPanel";
@@ -53,11 +54,37 @@ export function SimilarPicks({ itemId, refreshKey }: SimilarPicksProps) {
         />
       ) : picks.data ? (
         <div aria-busy={picks.loading}>
-          <ProductShelf products={picks.data.results} label={copy.title} />
+          {splitBySection(picks.data.results).map((group) => (
+            <div key={group.section} className="product-page__shelf">
+              {group.heading && <h3 className="product-page__shelf-title">{group.heading}</h3>}
+              <ProductShelf products={group.products} label={group.heading ?? copy.title} />
+            </div>
+          ))}
         </div>
       ) : (
         <StatusMessage title="Loading picks…" />
       )}
     </section>
   );
+}
+
+const SECTION_HEADINGS: Record<RecommendedProduct["section"], string> = {
+  similar: "Similar to this item",
+  for_you: "Picked for your taste",
+};
+
+/**
+ * A known shopper on a product page gets two rows (similar, then for you).
+ * Every other case is one row, shown without a sub-heading.
+ */
+function splitBySection(products: RecommendedProduct[]) {
+  const similar = products.filter((p) => p.section === "similar");
+  if (similar.length === 0) return [{ section: "all", heading: undefined, products }];
+  return (["similar", "for_you"] as const)
+    .map((section) => ({
+      section,
+      heading: SECTION_HEADINGS[section],
+      products: products.filter((p) => p.section === section),
+    }))
+    .filter((group) => group.products.length > 0);
 }

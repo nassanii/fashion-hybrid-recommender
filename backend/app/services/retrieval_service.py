@@ -1,7 +1,7 @@
 import logging
 import os
 import time
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 import joblib
 import numpy as np
@@ -128,6 +128,26 @@ class RetrievalService:
             self.cf_idx_to_item[idx]: min_max_norm(scores[idx], s_min, s_max)
             for idx in top_indices if scores[idx] > -np.inf
         }
+
+    def score_cf_for_items(self, user_id: str, item_ids: List[str]) -> Dict[str, float]:
+        """
+        CF score of each given item for this user, scaled to [0, 1] among them.
+        Unlike retrieve_cf_candidates, it does not search the catalog: it only
+        re-ranks items found by another retriever (the anchor on the product page).
+        """
+        if user_id not in self.cf_user_to_idx or not item_ids:
+            return {}
+
+        user_sparse = self.cf_matrix.getrow(self.cf_user_to_idx[user_id])
+        user_latent = np.asarray(user_sparse.dot(self.cf_item_factors)).ravel()
+
+        known = [i for i in item_ids if i in self.cf_item_to_idx]
+        if not known:
+            return {}
+
+        scores = self.cf_item_factors[[self.cf_item_to_idx[i] for i in known]].dot(user_latent)
+        s_min, s_max = float(scores.min()), float(scores.max())
+        return {i: min_max_norm(float(s), s_min, s_max) for i, s in zip(known, scores)}
 
     def retrieve_cb_candidates(self, current_item_id: str, top_n: int = 100) -> Dict[str, float]:
         """

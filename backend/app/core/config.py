@@ -35,6 +35,10 @@ class Settings(BaseModel):
     # survive the business rules, enough for top_k=50. Raise it if "Returned X of Y" warnings appear in the log.
     CANDIDATE_POOL_SIZE: int = 100
     MAX_PER_BRAND: int = 2
+    # Product page for a known user: the first slots are "similar to this item" (T-31)
+    SIMILAR_SLOTS: int = 5
+    # The similar slots pick from a larger content pool, so CF has more to re-rank
+    ANCHOR_POOL_SIZE: int = 200
     MIN_PRICE: float = 1.0
 
     # Catalog pagination for /products

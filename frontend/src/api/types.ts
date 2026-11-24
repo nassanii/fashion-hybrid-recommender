@@ -26,6 +26,8 @@ export interface RecommendedProduct extends Product {
   cf_score: number;
   cb_score: number;
   pop_score: number;
+  /** "similar": anchored on the product being viewed; "for_you": the shopper's taste */
+  section: "similar" | "for_you";
 }
 
 /** The mix of the three signals for a scenario (they add up to 1) */

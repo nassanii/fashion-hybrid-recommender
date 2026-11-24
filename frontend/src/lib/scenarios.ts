@@ -26,8 +26,8 @@ const COPY: Record<string, PicksCopy> = {
   },
   "Registered User + Active Item": {
     title: "You may also like",
-    lede: "A mix of this shopper's taste and items similar to the one you're viewing.",
-    why: "Taste leads, the product you're viewing adds similar items, and popularity breaks ties.",
+    lede: "First, items like the one you're viewing. Then, picks for this shopper's taste.",
+    why: "Two rows. The first only holds items similar to this product, ordered by the shopper's taste. The second is led by taste, with similar items and popularity mixed in.",
   },
 };
 

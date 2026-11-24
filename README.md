@@ -83,6 +83,18 @@ What the numbers say:
 - An earlier version of this benchmark reported **40.58% Recall@10**. It reused models trained on the full dataset, so the future leaked in.
 - A first run of the new benchmark gave new users **52% Recall@10**, also wrong: Amazon copies one review onto every color and size of a product, in the same second. The "next purchase" was often the same product in another color. Only purchases made later, with a different title, count as correct.
 
+### Product page for a returning user (T-31)
+
+Before, the product page for a returning user was led by taste alone, so a shopper viewing a ring could get only tops. Now the first 5 picks are anchored on the item being viewed (content similarity finds them, CF only orders them) and the last 5 are the usual funnel:
+
+| Layout | Recall@10 | NDCG@10 |
+|---|---|---|
+| 10 picks for your taste (before) | 2.40% | 1.19% |
+| **5 similar + 5 for your taste** | **2.40%** | 1.12% |
+| 10 similar | 1.61% | 0.87% |
+
+Same recall, and the page always shows items like the one being viewed.
+
 ## API
 
 Run the server (see [Getting started](#getting-started)), then open **http://127.0.0.1:8000/docs** to try every endpoint in the browser.
