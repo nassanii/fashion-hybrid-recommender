@@ -89,6 +89,18 @@
   border-top: 1px solid var(--chambray-deep);
 }
 
+.product-page__shelf + .product-page__shelf {
+  margin-top: var(--space-12);
+}
+
+.product-page__shelf-title {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  font-variation-settings: "wdth" var(--width-expanded);
+  letter-spacing: -0.01em;
+}
+
 @media (max-width: 48rem) {
   .product-details {
     grid-template-columns: minmax(0, 1fr);

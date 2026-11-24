@@ -5,6 +5,8 @@ KNOWN_USER = "A2RYJBGBV98W7P"
 CURRENT_ITEM = "B00RLSCLJM"
 # Same title as CURRENT_ITEM under a different id (a duplicate listing fixed in T-05)
 DUPLICATE_OF_CURRENT = "B00G8Q7JZ4"
+# A second real product, unlike CURRENT_ITEM (T-31)
+OTHER_CURRENT_ITEM = "B000P0X15G"
 
 
 # No user and no item: the cold start scenario, returning exactly top_k results
@@ -66,3 +68,27 @@ def test_duplicate_of_current_item_is_not_recommended(client):
     response = client.get(URL, params={"current_item_id": CURRENT_ITEM, "top_k": 50})
     item_ids = [item["item_id"] for item in response.json()["results"]]
     assert DUPLICATE_OF_CURRENT not in item_ids
+
+
+# T-31 (B-17): on a product page, a known user first sees items similar to the current one
+def test_known_user_on_product_page_gets_similar_slots_first(client):
+    response = client.get(URL, params={"user_id": KNOWN_USER, "current_item_id": CURRENT_ITEM, "top_k": 10})
+    assert response.status_code == 200
+    sections = [item["section"] for item in response.json()["results"]]
+    assert sections[:5] == ["similar"] * 5
+    assert set(sections[5:]) == {"for_you"}
+
+
+# T-31 (B-17): the current item drives the picks, so two items give different similar slots
+def test_current_item_changes_the_similar_slots(client):
+    def similar_ids(item_id):
+        response = client.get(URL, params={"user_id": KNOWN_USER, "current_item_id": item_id, "top_k": 10})
+        return {item["item_id"] for item in response.json()["results"] if item["section"] == "similar"}
+
+    assert similar_ids(CURRENT_ITEM).isdisjoint(similar_ids(OTHER_CURRENT_ITEM))
+
+
+# Other scenarios keep a single "for you" list
+def test_home_feed_has_only_for_you_section(client):
+    response = client.get(URL, params={"user_id": KNOWN_USER, "top_k": 10})
+    assert {item["section"] for item in response.json()["results"]} == {"for_you"}
