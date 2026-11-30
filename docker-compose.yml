@@ -1,20 +1,48 @@
-# Local development services. Start: docker compose up -d   Stop: docker compose down
+# Local services: database, API and storefront. Start: docker compose up --build   Stop: docker compose down
 services:
   db:
     image: postgres:16
     container_name: fashion_recommender_db
     environment:
-      # Local development credentials only: production will use its own secrets (T-24)
+      # Local development credentials only: production will use its own secrets (T-25)
       POSTGRES_USER: recommender
       POSTGRES_PASSWORD: recommender_dev
       POSTGRES_DB: fashion_recommender
     ports:
-      # host:container, so DBeaver and the API reach it at localhost:5432
-      - "5432:5432"
+      # CHANGED: 127.0.0.1 only, so DBeaver on this computer works but nobody else can reach it
+      # (on a server, Docker-published ports bypass the firewall)
+      - "127.0.0.1:5432:5432"
     volumes:
       # Named volume: the data survives "docker compose down" and container restarts
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+
+  # NEW: the FastAPI backend (image from T-22)
+  api:
+    build:
+      # Context is the repo root because the Dockerfile copies requirements.txt from there
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      # "db" is the service name above: compose's network resolves it to the db container.
+      # 5432 is the port INSIDE the db container, not the one published on the Mac.
+      DATABASE_URL: postgresql+psycopg://recommender:recommender_dev@db:5432/fashion_recommender
+    volumes:
+      # Models and data stay outside the image, read-only. / HOST_PATH : CONTAINER_PATH : MODE
+      - ./ai/models:/app/ai/models:ro
+      - ./ai/data/processed:/app/ai/data/processed:ro
+    depends_on:
+      - db
+    # No "ports": only Caddy talks to the API, over the compose network
+
+  # NEW: Caddy serving the React build and forwarding /api to the "api" service
+  web:
+    build: ./frontend
+    ports:
+      # The only door to the outside: http://localhost
+      - "80:80"
+    depends_on:
+      - api
 
 volumes:
   postgres_data:
