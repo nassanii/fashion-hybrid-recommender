@@ -1,0 +1,22 @@
+# Local environment and Git history
+venv
+.git
+
+# Secrets never go into an image
+.env
+
+# Not part of the backend image
+# (ai/ is mounted as a read-only volume at run time, not baked in)
+ai
+frontend
+docs
+scratch
+python_practice
+
+# Python caches at any depth
+**/__pycache__
+**/*.pyc
+
+# Not needed at runtime
+backend/tests
+backend/Dockerfile
