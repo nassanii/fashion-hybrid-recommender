@@ -1,0 +1,10 @@
+# Rebuilt inside the container by npm ci. The Mac copy also holds
+# macOS-only native binaries (Vite/TypeScript tools) that crash on Linux.
+node_modules
+
+# Rebuilt inside the container by npm run build
+dist
+
+# Secrets never go into an image
+.env
+.env.*

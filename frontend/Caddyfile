@@ -1,0 +1,18 @@
+:80 {
+	# API calls go to the FastAPI container (port from the CMD in backend/Dockerfile).
+	# Same origin for the browser, so no CORS.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /health {
+		reverse_proxy api:8000
+	}
+
+	# Everything else is the React app. Unknown paths such as /product/B00RLSCLJM
+	# get index.html, and React Router shows the right page (SPA fallback).
+	handle {
+		root * /usr/share/caddy
+		try_files {path} /index.html
+		file_server
+	}
+}

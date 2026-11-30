@@ -1,5 +1,7 @@
 // The only place that talks HTTP. Every endpoint function goes through apiGet.
 
+// Baked in at build time. In Docker it is "/api/v1": relative, so the browser calls the same
+// origin as the page and Caddy forwards it to the API (no CORS). Locally it falls back to :8000.
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
 /** An API call that failed. status is null when the server could not be reached at all. */
@@ -24,7 +26,7 @@ export async function apiGet<T>(
   query: Record<string, QueryValue> = {},
   signal?: AbortSignal,
 ): Promise<T> {
-  const url = new URL(API_URL + path);
+  const url = new URL(API_URL + path, window.location.origin);
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "") {
       url.searchParams.set(key, String(value));
@@ -39,7 +41,7 @@ export async function apiGet<T>(
  * The JSON content type makes the browser ask the API first (CORS preflight, an OPTIONS request).
  */
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
-  return send<T>(new URL(API_URL + path), {
+  return send<T>(new URL(API_URL + path, window.location.origin), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
