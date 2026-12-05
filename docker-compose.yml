@@ -17,15 +17,11 @@ services:
       # Named volume: the data survives "docker compose down" and container restarts
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
-
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
-
-    
 
   # NEW: the FastAPI backend (image from T-22)
   api:
@@ -44,7 +40,7 @@ services:
       - ./ai/data/processed:/app/ai/data/processed:ro
     depends_on:
       db:
-      condition: service_healthy
+        condition: service_healthy
     restart: unless-stopped
     # No "ports": only Caddy talks to the API, over the compose network
 
@@ -57,5 +53,6 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+
 volumes:
   postgres_data:
