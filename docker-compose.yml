@@ -48,11 +48,16 @@ services:
   web:
     build: ./frontend
     ports:
-      # The only door to the outside: http://localhost
+      # The only doors to the outside: HTTP (ACME challenge + redirect) and HTTPS
       - "80:80"
+      - "443:443"
+    volumes:
+      # Named volume: keeps Let's Encrypt certificates across container rebuilds
+      - caddy_data:/data
     depends_on:
       - api
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  caddy_data:
