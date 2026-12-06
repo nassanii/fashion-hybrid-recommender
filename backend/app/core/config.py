@@ -2,16 +2,19 @@ import os
 from pydantic import BaseModel
 
 
+def _parse_cors_origins() -> list[str]:
+    raw = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
 class Settings(BaseModel):
     PROJECT_NAME: str = "Fashion E-Commerce Recommendation Engine API"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
 
     # Origins allowed to call the API from a browser (CORS)
-    CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ]
+    CORS_ORIGINS: list[str] = _parse_cors_origins()
+    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
 
     # Resolve the project root path dynamically
     BASE_DIR: str = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))

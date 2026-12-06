@@ -34,6 +34,8 @@ services:
       # 5432 is the port INSIDE the db container, not the one published on the Mac.
       # Built from the same .env values as the db service, so the two can never disagree
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       # Models and data stay outside the image, read-only. / HOST_PATH : CONTAINER_PATH : MODE
       - ./ai/models:/app/ai/models:ro
@@ -47,6 +49,9 @@ services:
   # NEW: Caddy serving the React build and forwarding /api to the "api" service
   web:
     build: ./frontend
+    environment:
+      # ":80" for local dev, or your domain (e.g. selvedge.nassani.me) on the server
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
       # The only doors to the outside: HTTP (ACME challenge + redirect) and HTTPS
       - "80:80"
