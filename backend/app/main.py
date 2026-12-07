@@ -15,7 +15,7 @@ from backend.app.services.recommender_service import RecommenderService
 from backend.app.services.retrieval_service import RetrievalService
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, settings.LOG_LEVEL, logging.INFO),
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 

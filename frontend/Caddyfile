@@ -1,4 +1,4 @@
-selvedge.nassani.me {
+{$SITE_ADDRESS} {
 	# API calls go to the FastAPI container (port from the CMD in backend/Dockerfile).
 	# Same origin for the browser, so no CORS.
 	handle /api/* {
