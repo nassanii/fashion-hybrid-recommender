@@ -62,6 +62,7 @@ Thumbs.db
 .env.local
 
 # --- IDE & Editor Settings ---
+.claude/
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
