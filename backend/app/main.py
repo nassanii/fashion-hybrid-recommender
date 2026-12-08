@@ -1,4 +1,13 @@
 import logging
+
+
+
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from backend.app.core.rate_limit import limiter
+
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -39,6 +48,11 @@ app = FastAPI(
     version=settings.VERSION,
     lifespan=lifespan,
 )
+
+
+# Rate limiting: each endpoint has @limiter.limit; a blocked request gets 429
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 app.add_middleware(
