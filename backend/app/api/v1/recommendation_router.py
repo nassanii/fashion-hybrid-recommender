@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
+from backend.app.core.rate_limit import API_RATE_LIMIT, limiter
 from backend.app.db.database import get_db
 from backend.app.schemas.recommendation_schemas import RecommendationResponseSchema
 from backend.app.services.interaction_service import get_purchased_item_ids, get_session_item_ids
@@ -35,6 +36,7 @@ The chosen scenario and weights are returned in `metadata`.
     summary="Get recommendations",
     description=RECOMMENDATIONS_DESCRIPTION,
 )
+@limiter.limit(API_RATE_LIMIT)
 def get_recommendations_endpoint(
     request: Request,
     user_id: str | None = None,

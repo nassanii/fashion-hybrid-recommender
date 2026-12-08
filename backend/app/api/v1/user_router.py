@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
+from backend.app.core.rate_limit import API_RATE_LIMIT, limiter
 from backend.app.db.database import get_db
 from backend.app.schemas.interaction_schemas import InteractionReadSchema
 from backend.app.schemas.user_schemas import SampleUserSchema
@@ -14,7 +15,9 @@ user_router = APIRouter()
     response_model=list[InteractionReadSchema],
     summary="A user's interaction history",
 )
+@limiter.limit(API_RATE_LIMIT)
 def get_user_interactions_endpoint(
+    request: Request,
     user_id: str,
     limit: int = Query(default=20, ge=1, le=100, description="Number of interactions to return (1-100)"),
     db: Session = Depends(get_db),
@@ -27,6 +30,7 @@ def get_user_interactions_endpoint(
     response_model=list[SampleUserSchema],
     summary="Demo users known to the recommendation model",
 )
+@limiter.limit(API_RATE_LIMIT)
 def get_sample_users_endpoint(
     request: Request,
     limit: int = Query(default=20, ge=1, le=100, description="Number of users to return (1-100)"),

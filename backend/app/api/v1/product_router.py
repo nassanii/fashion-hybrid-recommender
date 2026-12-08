@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from backend.app.core.config import settings
+from backend.app.core.rate_limit import API_RATE_LIMIT, limiter
 from backend.app.schemas.product_schemas import ProductListResponseSchema, ProductSchema
 
 product_router = APIRouter()
@@ -9,6 +10,7 @@ CATALOG_NOT_READY = "Product catalog is not loaded yet. Try again shortly."
 
 
 @product_router.get("/products", response_model=ProductListResponseSchema, summary="List products")
+@limiter.limit(API_RATE_LIMIT)
 def list_products_endpoint(
     request: Request,
     limit: int = Query(
@@ -32,6 +34,7 @@ def list_products_endpoint(
 
 
 @product_router.get("/products/{item_id}", response_model=ProductSchema, summary="Get product details")
+@limiter.limit(API_RATE_LIMIT)
 def get_product_endpoint(request: Request, item_id: str):
     catalog_service = getattr(request.app.state, "catalog_service", None)
     if catalog_service is None or not catalog_service.is_ready:

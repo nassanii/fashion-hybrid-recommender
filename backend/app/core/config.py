@@ -15,6 +15,9 @@ class Settings(BaseModel):
     # Origins allowed to call the API from a browser (CORS)
     CORS_ORIGINS: list[str] = _parse_cors_origins()
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO").upper()
+        # Rate limiting: requests allowed per client IP, per route
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true"
+    RATE_LIMIT_DEFAULT: str = os.getenv("RATE_LIMIT_DEFAULT", "60/minute")
 
     # Resolve the project root path dynamically
     BASE_DIR: str = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))

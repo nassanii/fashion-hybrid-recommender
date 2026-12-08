@@ -25,3 +25,4 @@ scikit-learn==1.9.0         # TfidfVectorizer inside content_based_tfidf.joblib.
                             # Exact pin: must match the version the model was saved with,
                             # otherwise sklearn raises InconsistentVersionWarning on load.
                             # If you retrain the model with a newer version, update this pin.
+slowapi>=0.1.9              # Rate limiting per client IP

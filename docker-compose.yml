@@ -22,6 +22,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # NEW: the FastAPI backend (image from T-22)
   api:
@@ -44,6 +49,23 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import json, urllib.request; d = json.loads(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()); assert d.get('models_ready') is True",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # No "ports": only Caddy talks to the API, over the compose network
 
   # NEW: Caddy serving the React build and forwarding /api to the "api" service
@@ -60,8 +82,14 @@ services:
       # Named volume: keeps Let's Encrypt certificates across container rebuilds
       - caddy_data:/data
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   postgres_data:
